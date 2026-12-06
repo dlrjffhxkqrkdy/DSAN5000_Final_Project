@@ -1,0 +1,32 @@
+---
+title: "LLM usage log"
+---
+
+This project was carried out with substantial help from **Claude (Anthropic, Opus 5.5)** [@claude2026], used through claude.ai from
+late November to early December 2026. This page records what it was used for. Code and text produced with its help are marked by
+the citation above.
+
+<!-- Check this page against the course's LLM policy and edit it so it matches what you actually did and reviewed yourself. -->
+
+## Brainstorming and design
+
+* Discussing the research question, the choice of databases (Masters, Lichess 2000+ without bullet) and the game thresholds.
+* Replacing the first fixed-tag scheme with regression-based measures (within-position regression, conditional-logit choice model,
+  shrunk residuals), and designing the sharpness measures and their validation.
+* Choosing the modelling targets, models and evaluation for the supervised and unsupervised sections.
+
+## Code
+
+* Writing and debugging the data collector (`code/opening_tagger/`): API client, rate limiting, caching, crawl.
+* Writing the analysis pipeline (`code/analysis/`) and the interactive bilingual report.
+* Writing the notebooks on this site (data cleaning, EDA, unsupervised and supervised learning) and `code/report_figures.py`.
+
+## Writing
+
+* Drafting page text (landing page, report, technical pages) from the analysis results, and proofreading.
+* Summarising the related literature. All references were checked against their publishers' pages.
+
+## What I did myself
+
+<!-- Describe your own contribution: decisions you made, results you checked, text you rewrote, runs you performed
+     (e.g. running the crawls and the engine on your own machine), and how you verified the outputs. -->
