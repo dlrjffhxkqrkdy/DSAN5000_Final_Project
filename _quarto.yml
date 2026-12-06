@@ -1,0 +1,49 @@
+project:
+  type: website
+  resources:
+    - assets/interactive/opening_study.html
+  render:
+    - "*.qmd"
+    - "*.ipynb"
+    - "!xtra"
+    - "!instructions"
+    - "!code"
+    - "!technical-details/**/instructions.qmd"
+    - "!technical-details/data-collection/overview.qmd"
+    - "!technical-details/data-collection/methods.qmd"
+    - "!technical-details/data-collection/closing.qmd"
+
+website:
+  title: "What Is an Opening Move Worth?"
+  favicon: "assets/gu-logo.png"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report/report.qmd
+        text: Report
+      - text: "Technical details"
+        menu:
+          - text: Data Collection
+            href: technical-details/data-collection/main.ipynb
+          - text: Data Cleaning
+            href: technical-details/data-cleaning/main.ipynb
+          - text: Exploratory Data Analysis
+            href: technical-details/eda/main.ipynb
+          - text: Unsupervised Learning
+            href: technical-details/unsupervised-learning/main.ipynb
+          - text: Supervised Learning
+            href: technical-details/supervised-learning/main.ipynb
+          - text: Progress Log
+            href: technical-details/progress-log.qmd
+          - text: LLM Usage Log
+            href: technical-details/llm-usage-log.qmd
+      - href: assets/interactive/opening_study.html
+        text: Interactive Opening Study
+
+format:
+  html:
+    theme: cosmo
+    bibliography: ./assets/references.bib
+    csl: ./assets/nature.csl
+    toc: true

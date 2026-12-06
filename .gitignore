@@ -1,0 +1,11 @@
+# data stays out of git (see README for the download link)
+data/raw-data/
+data/processed-data/
+# rendered site and large interactive page (deployed to GU Domains)
+_site/
+assets/interactive/
+.quarto/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+*.sqlite
