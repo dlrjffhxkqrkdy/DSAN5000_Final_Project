@@ -3,13 +3,34 @@ title: "What Is an Opening Move Worth?"
 subtitle: "Engine evaluation vs. practical results in master and club chess"
 ---
 
-## The topic
+## Introduction
 
-Every chess opening book, video and engine tells players which moves are "best". Modern engines such as Stockfish, and the
-self-taught programs that followed AlphaZero [@silver2018general], evaluate any position far more accurately than any human, and
-players at every level now prepare with them. But an engine's evaluation is a statement about *perfect* play. In a real game the
-question is different: **if I choose the move the engine prefers, how much more often do I actually win, and does that depend on how
-strong my opponents and I are?**
+Many of the fields that human civilisation has built up are now being challenged by artificial intelligence, which is advancing at a
+remarkable pace. Chess is one of the clearest examples. In 1996, IBM's Deep Blue won a game against Garry Kasparov, widely regarded as
+the greatest champion in the game's history, and in the 1997 rematch it won the match with two wins, three draws and one loss. It was
+the first time a computer had beaten a reigning world champion in a match under tournament conditions [@campbell2002deep]. In 2017,
+DeepMind's AlphaZero changed the paradigm of chess engines. Earlier engines relied on evaluation functions written by humans and on
+alpha-beta search; AlphaZero instead taught itself chess through reinforcement learning, playing against itself
+[@silver2018general]. Today every top engine uses neural networks in some form, and all of them play far beyond any human champion: for
+the game of chess, they are often said to have reached the level of a "god". Stockfish, the strongest engine today (this project uses
+version 19), is rated about 3,650 on computer rating lists [@ccrl], against the highest rating any human has reached, Magnus Carlsen's
+2,882. Taken at face value, the Elo formula [@elo1978rating] gives Stockfish an expected score of about 98.8% against Carlsen at his
+peak. (Engine and human ratings are measured in separate pools of players, so this comparison is only indicative.)
+
+The two largest online chess platforms, Chess.com and Lichess, offer game analysis with Stockfish and their own engines, so reviewing
+one's games has never been easier. Players read the evaluation bar to see who is better and use the engine's suggestions to find good
+moves. The problem is that the engine's evaluation and human intuition often disagree. Even when the engine says one side is better, a
+human is more likely to go wrong in complex, sharp positions. And some moves are rarely played despite a perfectly good evaluation,
+because traditional opening theory regards them as offbeat, or because they leave the known opening lines early.
+
+This project focuses on the **opening**, the phase where each position has been played many times and theory is well established.
+It analyses games at two levels: **masters** and typical strong **club players** (Lichess players rated 2000+, in classical, rapid and
+blitz games).
+
+## The question
+
+An engine's evaluation is a statement about *perfect* play. In a real game the question is different: **if I choose the move the
+engine prefers, how much more often do I actually win, and does that depend on how strong my opponents and I are?**
 
 This project measures that gap at scale. It combines two Lichess game databases, the *Masters* database (over-the-board games of 2200+
 players since 1952, about 3 million games) and *Lichess 2000+* (online blitz, rapid and classical games of 2000+ rated players since 2013,
