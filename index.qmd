@@ -5,93 +5,94 @@ subtitle: "Engine evaluation vs. practical results in master and club chess"
 
 ## Introduction
 
-Many of the fields that human civilisation has built up are now being challenged by artificial intelligence, which is advancing at a
-remarkable pace. Chess is one of the clearest examples. In 1996, IBM's Deep Blue won a game against Garry Kasparov, widely regarded as
-the greatest champion in the game's history, and in the 1997 rematch it won the match with two wins, three draws and one loss. It was
-the first time a computer had beaten a reigning world champion in a match under tournament conditions [@campbell2002deep]. In 2017,
-DeepMind's AlphaZero changed the paradigm of chess engines. Earlier engines relied on evaluation functions written by humans and on
-alpha-beta search; AlphaZero instead taught itself chess through reinforcement learning, playing against itself
-[@silver2018general]. Today every top engine uses neural networks in some form, and all of them play far beyond any human champion: for
-the game of chess, they are often said to have reached the level of a "god". Stockfish, the strongest engine today (this project uses
-version 19), is rated about 3,650 on computer rating lists [@ccrl], against the highest rating any human has reached, Magnus Carlsen's
-2,882. Taken at face value, the Elo formula [@elo1978rating] gives Stockfish an expected score of about 98.8% against Carlsen at his
-peak. (Engine and human ratings are measured in separate pools of players, so this comparison is only indicative.)
+After 1.d4 d5 2.c4 dxc4 3.e4 e5, Stockfish prefers 4.Nf3. Masters played it in 98.5% of the 2,679 games that reached this position. On
+Lichess, players rated 2000 or higher chose it in 53.6% of 233,484 games, and 39.8% played 4.d5, which Stockfish rates about 1.2 pawns
+lower. That difference raises two questions. How closely do players at each level follow the engine, and how much better do its
+preferred moves score in practice?
 
-The two largest online chess platforms, Chess.com and Lichess, offer game analysis with Stockfish and their own engines, so reviewing
-one's games has never been easier. Players read the evaluation bar to see who is better and use the engine's suggestions to find good
-moves. The problem is that the engine's evaluation and human intuition often disagree. Even when the engine says one side is better, a
-human is more likely to go wrong in complex, sharp positions. And some moves are rarely played despite a perfectly good evaluation,
-because traditional opening theory regards them as offbeat, or because they leave the known opening lines early.
+Chess engines have been stronger than the best humans for decades. IBM's Deep Blue beat the reigning world champion, Garry Kasparov,
+in a 1997 match with two wins, three draws and one loss [@campbell2002deep]. In 2017 DeepMind's AlphaZero learned to play through
+self-play, without human-written evaluation rules [@silver2018general], and today's top engines all use neural networks in some form.
+Stockfish is rated about 3,650 on computer rating lists [@ccrl]; the highest rating any human has reached is Magnus Carlsen's 2,882.
+Taken at face value, the Elo formula [@elo1978rating] gives Stockfish an expected score of about 98.8% against Carlsen at his peak,
+although engine and human ratings come from separate pools of players, so the comparison is only indicative.
 
-This project focuses on the **opening**, the phase where each position has been played many times and theory is well established.
-It analyses games at two levels: **masters** and typical strong **club players** (Lichess players rated 2000+, in classical, rapid and
-blitz games).
+Lichess and Chess.com both offer engine analysis after every game. After a game, a player can check which opening move Stockfish
+preferred, but the evaluation bar gives no indication of how often players scored well with that move. A human is more likely to go
+wrong in complex, sharp positions, even when the engine rates them as favourable. Other moves are rarely played despite a reasonable
+evaluation, because traditional theory regards them as offbeat or because they leave the known opening lines early.
+
+I focused on the **opening**, where each position has been played many times and theory is well established, and compared two
+levels: **masters** and strong **club players** (Lichess players rated 2000+, in classical, rapid and blitz games).
 
 ## The question
 
-An engine's evaluation is a statement about *perfect* play. In a real game the question is different: **if I choose the move the
-engine prefers, how much more often do I actually win, and does that depend on how strong my opponents and I are?**
+An engine's evaluation describes perfect play. My question is how a move's evaluation relates to the **score** of the players who chose
+it, counting a win as 1 point, a draw as ½ and a loss as 0, and whether that relationship differs between the two levels.
 
-This project measures that gap at scale. It combines two Lichess game databases, the *Masters* database (over-the-board games of 2200+
-players since 1952, about 3 million games) and *Lichess 2000+* (online blitz, rapid and classical games of 2000+ rated players since 2013,
-about 692 million games), with a Stockfish 19 evaluation of every common opening position and move.
+I compared the scores of moves played from the same position in two Lichess game databases: the *Masters* database (over-the-board games
+of 2200+ players since 1952, about 3 million games) and *Lichess 2000+* (online blitz, rapid and classical games of players rated 2000+
+since 2013, about 692 million games). Every common opening position and move was evaluated with Stockfish 19.
 
 ## Why it matters
 
-* **For players and coaches**, a pawn of engine advantage is only worth learning if it turns into points. If it is worth much less at
-  club level, club players are better served by lines they understand and that are hard for opponents to play than by engine-approved
-  lines.
-* **For opening preparation tools**, it suggests ranking moves by *practical* value at the user's level, not by engine eval alone, and
-  flagging lines that are sharp (easy to go wrong in) or that transpose into other openings.
-* **More generally**, chess is a well-measured case of a common situation: an expert system's recommendation versus what people actually do and
-  achieve with it [@mcilroyyoung2020maia].
+* **For players and coaches.** A player preparing an opening may want to know how often a higher-rated move scores better in practice,
+  and whether that depends on the level of play.
+* **For opening preparation tools.** Moves could be ranked by their practical results at the user's level, not by engine evaluation
+  alone, and lines that are easy to go wrong in, or that transpose into other openings, could be flagged.
+* **More generally.** Chess is a well-measured case of a common situation: an expert system's recommendation compared with what people
+  actually do with it [@mcilroyyoung2020maia].
 
 ## Related work
 
-**Measuring play with engines.** Guid and Bratko [@guid2006computer] compared the world champions by the average difference between the engine's
-evaluation of the moves they played and of the engine's preferred moves. They noted that tactical, *sharp* positions give more
-opportunity for large errors than quiet ones, so a fair comparison has to account for how difficult a position is. Regan and Haworth
-[@regan2011intrinsic] turned this into **intrinsic ratings**: a model of how likely a player of a given skill is to choose each move as a function of how much
-worse it is than the best one, fitted on large sets of games and mapped onto the Elo scale [@elo1978rating]. Both works evaluate *moves*
-against the engine. This project instead asks how much the engine's preference is *worth in results*, and how that differs between two
-skill levels.
+**Measuring play with engines.** Guid and Bratko [@guid2006computer] compared the world champions by the average difference between
+the engine's evaluation of the moves they played and of the engine's preferred moves. They noted that tactical, sharp positions give
+more opportunity for large errors than quiet ones, so a fair comparison has to account for how difficult a position is. Regan and
+Haworth [@regan2011intrinsic] developed **intrinsic ratings**: a model of how likely a player of a given skill is to choose each move as
+a function of how much worse it is than the best one, fitted on large sets of games and mapped onto the Elo scale [@elo1978rating].
+Both works evaluate moves against the engine. I instead asked how the engine's preference relates to game results, and how that differs
+between two levels.
 
-**Modelling human choices.** McIlroy-Young et al. [@mcilroyyoung2020maia] showed that strong engines predict human moves poorly, and that a network trained
-on human games at a given rating level (Maia) predicts them far better, with a different model for each level. This motivates measuring
-move *choice* separately from move *quality*, and doing it by skill level: here, by how strongly the eval drives which move is chosen
-("engine-following").
+**Modelling human choices.** McIlroy-Young et al. [@mcilroyyoung2020maia] showed that strong engines predict human moves poorly, and that
+a network trained on human games at a given rating level (Maia) predicts them far better, with a different model for each level. I
+therefore analysed move choice and game score separately for each database.
 
-**Large-scale data on human chess.** Chowdhary et al. [@chowdhary2023quantifying] analysed over 120 million online games and found that skill shows from
-the very first moves: experts specialise in fewer openings and know more variations within a line, while weaker players explore
-more. Our data agree from a different angle: in the same positions, masters concentrate on fewer candidate moves that are closer to the
-engine's choice.
+**Large-scale data on human chess.** Chowdhary et al. [@chowdhary2023quantifying] analysed over 120 million online games and found that
+skill shows from the very first moves: experts specialise in fewer openings and know more variations within a line, while weaker players
+explore more. In my data, masters' records in the same positions involve fewer candidate moves that are closer to the engine's choice.
 
-**Gap this project fills.** The studies above work with individual games and moves. This project works with the **whole opening tree**
-of two databases, aggregated per position by the Lichess opening-explorer API [@lichessapi] and evaluated with Stockfish 19
-[@stockfish19]. That allows within-position comparisons (one move against its real alternatives), comparisons in the *same* positions
-across skill levels, and results for whole opening families.
+**Comparing moves from the same position.** The studies above work with individual games and moves. I used the opening-explorer API of
+Lichess [@lichessapi], which reports aggregate counts for every position, and evaluated each position with Stockfish 19
+[@stockfish19]. I kept positions and moves that met a game-count threshold in each database. This allows comparisons between a move and
+its real alternatives, comparisons of the same positions across the two levels, and results for whole opening families.
 
 ## Research questions
 
-1. **Value of the eval.** How many points of expected score is one pawn of engine evaluation worth in the opening, and how does that
-   differ between masters and 2000+ players, including between players of equal rating and in the same positions?
-2. **Engine-following.** How strongly does a move's engine evaluation drive how often it is chosen, at each level?
-3. **Sharpness.** What makes an opening position "sharp", meaning easy to go wrong in, and decisive? Which opening families are sharpest,
-   and where do 2000+ players lose the most against masters?
-4. **Types of openings.** Without using their names, do opening families fall into natural types, and do those types follow the first
-   move (1.e4 vs 1.d4)?
-5. **Prediction.** From a move's engine evaluation, the players and the position, how well can we predict (a) its practical score,
-   (b) whether it was chosen by masters or by 2000+ players in the same position, and (c) whether it becomes the main move, an
-   alternative or a sideline?
+1. **Value of the evaluation.** How many points of expected score does one pawn of engine evaluation correspond to in the opening, and
+   how does that differ between masters and 2000+ players, after adjusting for the players' rating and within the same positions?
+2. **Engine-following.** How strongly does a move's engine evaluation relate to how often it is chosen, at each level?
+3. **Sharpness.** Which opening positions are easy to go wrong in and lead to decisive games, which opening families are sharpest,
+   and in which positions is the gap in average evaluation loss between the two groups largest?
+4. **Types of openings.** Using only measured features, do opening families fall into types, and do those types follow the first move
+   (1.e4 vs 1.d4)?
+5. **Prediction.** From a move's engine evaluation, its players and the position, how well can one predict (a) its expected score,
+   (b) whether a record from a matched position comes from the Masters or the Lichess database, and (c) whether a move is the main move,
+   an alternative or a sideline?
 
 ## About me
 
 <!-- Write a short introduction: name, program, interests, contact, links (GitHub, LinkedIn, personal site). -->
-**[Your name]** is a graduate student in Data Science and Analytics (DSAN) at Georgetown University. *Add a short paragraph about your
-background, why you chose this topic, and links to your GitHub and other projects.*
+**Seunghyun Hwang** is a graduate student in Data Science and Analytics (DSAN) at Georgetown University. He was born in South Korea, finished high school in Shanghai, China, and earned a BSc (Hons) in Mathematics from the University of Manchester in the UK. His interests include finance, sports (especially baseball and football) and strategy games (especially chess and Sid Meier's Civilization).
+
+He knew this project had to be about chess while watching the 2026 World Championship match between Gukesh Dommaraju (born 2006) and Javokhir Sindarov (born 2005), two players of his own generation.
 
 ## Data and interactive results
 
 * The full interactive opening study (bilingual, with every opening group, signals and a board viewer) is
   [here](assets/interactive/opening_study.html).
+* Code: [GitHub repository](https://github.com/dlrjffhxkqrkdy/DSAN5000_Final_Project).
 * Data download: **[add the link to the data archive here]** (raw and processed data are not stored in the Git repository).
+
+---
+
+*Drafting of this page was assisted by Claude [@claude2026]; see the [LLM usage log](technical-details/llm-usage-log.qmd).*

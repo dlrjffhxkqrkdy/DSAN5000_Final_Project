@@ -4,96 +4,137 @@ title: "Final Report: What Is an Opening Move Worth?"
 
 ## In one minute
 
-Chess engines say which opening moves are best. This project checked how much following the engine **actually pays off in real
-games**, for two groups: masters playing over the board, and strong online players rated 2000+ on Lichess. It used about 3 million
-master games and 692 million online games, and evaluated every common opening position (about 80,000) with the Stockfish 19 engine.
+I compared Stockfish 19's evaluation of chess opening moves with the average score of the players who chose them, in two groups:
+masters playing over the board, and online players rated 2000+ on Lichess. The data cover about 3 million master games and 692 million
+online games, aggregated over 66,638 opening positions.
 
-* **The engine's advice is worth about three times more to masters.** An opening move that is one pawn better by engine standards
-  scores about 9 percentage points more among masters, and under 4 among 2000+ players.
-* **Among 2000+ players of equal strength, in the same positions, it is worth almost nothing.** For them, the move's engine eval
-  matters far less than who plays it and how well they play afterwards.
-* **Masters follow the engine more closely**, and the difference shows most in positions where only one move works: there, 2000+
-  players give away two and a half to five times more eval than masters.
-* **Sharp openings are the ones where people make mistakes, not the ones where the engine sees big differences.** The opening's first
-  move tells you nothing about its type: 1.e4 and 1.d4 both include calm, sharp and unbalanced families.
+* A one-pawn difference in evaluation corresponded to **9.4 percentage points of expected score among masters and 3.6 on Lichess**.
+* After adjusting for the players' average rating and comparing the same positions, the Masters estimate stayed clearly positive
+  (4.0 points). The Lichess estimate was close to zero and too uncertain to establish a clear association.
+* Masters records followed the engine's ranking more closely, and the difference was largest in positions where Stockfish's top move
+  was well ahead of its second choice.
+* Opening families with more evaluation loss also had more decisive games. Both 1.e4 and 1.d4 openings appeared in every type of
+  family.
 
-## The question
+Throughout the report, "score" means one point for a win, half a point for a draw and zero for a loss, averaged over the games in which
+a move was played and expressed as a percentage. One percentage point of expected score is roughly 7 rating points. I compared moves
+played from the same position, so each comparison is between real alternatives that players faced.
 
-When a player chooses an opening, they usually check what the engine thinks. The engine's number is measured in *pawns*: +0.5 means
-White is better by about half a pawn's worth with perfect play. But humans don't play perfectly. So the practical question is:
+## Finding 1: the evaluation is associated with much larger score differences among masters
 
-> **If I pick the engine's preferred move, how much more often do I win, and does that depend on my level?**
+![Expected-score points per pawn of evaluation. Left: all positions. Middle: adjusted for the average rating of the players who chose
+each move. Right: the 11,059 positions with at least two candidate moves in both databases, adjusted for rating. Bars show 95%
+intervals.](figures/pawn_value.png){fig-alt="Bar chart of expected-score points per pawn for Masters and Lichess 2000+"}
 
-To answer it, every move was compared **with the other moves played in the same position**, so that the comparison is between real
-alternatives a player faced. Results are given as **expected score**, a player's average points per game (win = 1, draw = ½, loss = 0)
-as a percentage. One percentage point of expected score is worth roughly 7 rating points.
+Across all positions, a move one pawn better than its alternatives scored 9.4 points more among masters and 3.6 points on Lichess.
+Stronger players tend both to choose better-evaluated moves and to score more, so I adjusted for the average rating of the players who
+chose each move. This is an adjustment of aggregate records, not a comparison of individual players with equal ratings. After
+adjustment the estimates fell to 5.9 points for Masters and 1.2 for Lichess.
 
-## Finding 1: one pawn of engine advantage is worth much more to masters
+The two databases do not cover the same positions, so I repeated the comparison on the 11,059 positions with at least two candidate
+moves in both. There the rating-adjusted estimate was 4.0 points per pawn for Masters (standard error 0.7) and 0.14 for Lichess
+(standard error 0.25). The Lichess estimate cannot be distinguished from zero in this sample.
 
-![](figures/pawn_value.png){fig-alt="Bar chart of expected-score points per pawn for Masters and Lichess 2000+"}
+**What it means.** Among Lichess 2000+ players, the moves Stockfish prefers in the opening were not clearly associated with better
+scores once the players' rating is taken into account. One possible explanation, which these data cannot test, is that what happens
+after the opening matters more at this level.
 
-Across all positions, a move one pawn better than its alternatives scores **9.4 points** more among masters and **3.6 points** at
-2000+ (left). Part of this is simply that stronger players pick better moves *and* win more. Comparing only players of the same rating
-(middle) shrinks both numbers, to 5.9 and 1.2. In the exact same positions (right), the value for 2000+ players falls to about zero.
+## Finding 2: masters records follow the engine's ranking more closely
 
-**What it means.** For a 2000-level player, choosing the engine's top opening move over a reasonable alternative changes results very
-little. Familiarity with the resulting positions, and how well one plays them, matter more.
+![Engine-following estimated by the choice model: the probability of choosing the higher-evaluated of two moves 0.3 pawn apart in the
+same position.](figures/engine_following.png){fig-alt="Bar chart of model-estimated engine-following for Masters and Lichess 2000+"}
 
-## Finding 2: masters follow the engine more closely
+I fitted a choice model that relates how often each move is played to its evaluation. For two moves 0.3 pawn apart, weighting positions
+by their number of games, the model estimated an 87% chance of choosing the higher-evaluated move among masters and 78% on Lichess. With
+every position counted once, the estimates were 71% and 60%. These are model estimates, not raw frequencies; 50% would mean that the
+evaluation has no effect on the choice.
 
-![](figures/engine_following.png){fig-alt="Bar chart of how often players choose the better of two moves"}
+The moves chosen also differ in a way a classifier can detect. Each record in the data is one move in one position in one database,
+summed over all its games. Using only the pick rate, popularity rank, number of candidate moves and engine evaluations, a gradient
+boosting model identified which database a record from the matched positions came from with 68% accuracy (ROC-AUC 0.75), against 56%
+for always guessing the larger class. Masters records came from positions with fewer candidate moves (median 4 vs 6) and were closer to
+the best move played.
 
-When two moves in the same position differ by 0.3 pawn, masters choose the better one **87%** of the time in heavily played positions,
-against **78%** for 2000+ players (50% would mean the engine's opinion makes no difference). Counting every position equally, the
-numbers are 71% and 60%. Masters also concentrate on fewer moves per position. Using only *which* moves were chosen in the same
-positions, a model could tell master games from online 2000+ games about 7 times in 10.
+## Finding 3: the gap is largest where one move stands out
 
-## Finding 3: where club players lose the most
+![Median evaluation loss per move, by how far Stockfish's top move is ahead of its second choice, in the 11,059 matched positions. The
+number of positions in each group is shown under the axis.](figures/only_move.png){fig-alt="Line chart of evaluation loss by engine gap"}
 
-![](figures/only_move.png){fig-alt="Line chart of eval lost per move by how much better the engine's top move is"}
+*Evaluation loss* is how much worse, by Stockfish's evaluation, the moves players chose were than the best move played in that
+position. In most positions several moves are about equally good, and median losses were small in both databases. As Stockfish's top
+move pulled further ahead of its second choice, the median loss in the Lichess sample rose from 8.6 to 25 centipawns. In the Masters
+sample it stayed between about 5 and 8 centipawns across all five groups. Only 19 positions fell in the highest-gap group, so the
+right-most values are uncertain.
 
-In most positions several moves are about equally good, and both groups do fine. The difference appears when **only one move keeps
-the balance**: the further the engine's best move is ahead of its second choice, the more eval 2000+ players give away, while masters
-stay steady. Known examples include 1.d4 d5 2.c4 dxc4 3.e4 e5 (White must play 4.Nf3) and the Vienna Game 1.e4 e5 2.Nc3 Nf6 3.f4
-(Black must answer 3...d5). Masters almost never go wrong there; online 2000+ players often do. (Few positions fall in the right-most
-group, so its exact value is uncertain.)
+The opening position from the introduction is an example. After 1.d4 d5 2.c4 dxc4 3.e4 e5, Stockfish rated 4.Nf3 highest at depth 18.
+Masters played it in 98.5% of 2,679 games. On Lichess it was chosen in 53.6% of 233,484 games, and 4.d5, rated about 1.2 pawns lower,
+in 39.8%.
 
-## Finding 4: what makes an opening sharp
+## Finding 4: sharp openings are the ones where players lose evaluation
 
-"Sharp" openings were measured by two things: **how much eval players typically give away** with the moves they actually play, and
-**how often games end decisively** compared with games between players of the same strength. The two go together: families where
-players make more mistakes produce more decisive games. Lines where the engine sees big differences between moves, but everyone knows
-the right one, are *not* sharp in practice.
+I measured how *sharp* an opening family is with two numbers: the average evaluation loss of the moves actually played, and how often
+its games ended decisively compared with games of the same rating, evaluation and depth. In the Masters sample, families with larger
+evaluation losses also had more decisive games than expected. A large gap between the engine's top two moves was not clearly associated
+with decisive games in either database. It could coincide with little practical loss when most players chose the top move.
 
-Grouping about 1,300 opening families by these and other features, without telling the computer their names, gave four broad
-types:
+Combining the two numbers into one sharpness index, and considering families with at least 20 positions and enough moves to estimate the
+evaluation effect, the sharpest families were:
+
+| Database | Opening family | Avg. evaluation loss per move | Decisive games vs. expected |
+|---|---|---|---|
+| Masters | King's Indian Defense, Orthodox Variation, Gligoric-Taimanov System | 14 cp | +12.4 pts |
+| Masters | Sicilian Defense, Dragon Variation, Yugoslav Attack, Main Line | 12 cp | +15.8 pts |
+| Masters | Indian Defense, Spielmann-Indian (1.d4 Nf6 2.Nf3 c5) | 17 cp | +3.0 pts |
+| Lichess 2000+ | King's Gambit Accepted, King's Knight's Gambit | 37 cp | +1.0 pts |
+| Lichess 2000+ | Petrov's Defense, Italian Variation (1.e4 e5 2.Nf3 Nf6 3.Bc4) | 41 cp | +0.3 pts |
+| Lichess 2000+ | King's Gambit Declined, Queen's Knight Defense | 30 cp | +1.5 pts |
+
+Only about 6% of Lichess 2000+ games are draws, so decisiveness varies little there and the Lichess ranking rests mainly on evaluation
+loss.
+
+I also grouped 1,319 Masters opening families by nine measured features, without their names. The data fell into four broad,
+overlapping types:
 
 | Type | Typical examples | Character |
 |---|---|---|
-| Deep, drawish main lines | Semi-Slav, closed Ruy Lopez, Najdorf main lines | many draws, few mistakes, long shared theory |
-| Fighting lines | Trompowsky, French Advance, King's Indian | more decisive games than expected |
-| Unbalanced, error-prone | Benoni, Modern, French Winawer | one side clearly better by the engine, most mistakes |
-| Busy early branches | first few moves of 1.e4 and 1.d4 games | many games, early in the opening |
+| Deep, drawish main lines | Semi-Slav, closed Ruy Lopez, Najdorf lines | 61% draws, low evaluation loss, named lines starting around move 7 |
+| Fighting lines | Trompowsky, French Advance, King's Indian | 6 points more decisive games than expected |
+| Unbalanced, error-prone | Benoni, Modern, French Winawer | White ahead by about half a pawn, highest evaluation loss |
+| Busy early branches | first moves of 1.e4 and 1.d4 games | many games, early in the opening |
 
-These types are **not separate islands**: openings shade gradually from calm to sharp. And they **don't follow the first move**:
-1.e4 and 1.d4 each contain all four.
+Both 1.e4 and 1.d4 openings appeared in each type, so the first move alone was a poor guide to the character of a line.
+
+## How well can these outcomes be predicted?
+
+On a test set of positions the models had not seen:
+
+* a move's expected score was predicted with a mean absolute error of **3.3 percentage points**, mainly from its evaluation, the
+  database and the players' rating;
+* whether a move was the main move, an alternative or a sideline in its position was predicted with a macro F1 of **0.69** (0.21 for
+  always guessing the most common class). After the number of candidate moves, the move's evaluation relative to its alternatives was
+  the most useful feature.
 
 ## What to do with this
 
-* **Club players** (around 2000) gain little from memorising engine-best moves in quiet positions. Their time is better spent on the
-  **only-move positions** of their repertoire (the sharp moments where 2000+ players lose the most) and on lines they understand well.
-* **Coaches and course authors** can rank lines by practical value at the student's level, and flag the specific positions where one
-  wrong move costs the most.
-* **Opening tools** could show, next to the engine's number, how much that number has been worth in practice at the user's level, and
-  whether a line is sharp. The [interactive opening study](../assets/interactive/opening_study.html) built for this project is a
-  prototype of that idea: it lists every opening family with these measures and shows each position on a board.
+* **Players** reviewing a line can look for positions like the 4.Nf3 example: one move is rated well above the alternatives, and many
+  players at their level choose something else. A player reviewing this line could start with 4.d5, which 39.8% of Lichess 2000+
+  players chose and Stockfish rated about 1.2 pawns below 4.Nf3.
+* **Coaches and course authors** can report, for a line, how its moves have scored at the student's level, not only how the engine
+  rates them.
+* **Opening tools** could show, next to the engine's number, how that number has related to results at the user's level, and whether a
+  line is sharp. The [interactive opening study](../assets/interactive/opening_study.html) built for this project is a prototype of
+  that idea. It lists every opening family with these measures and shows each position on a board.
 
 ## Limits
 
-* The data are **aggregate counts** per position, not individual games, and online games differ from over-the-board games in time
-  control and setting as well as in players' strength.
-* The engine was run at a fixed depth (18), which is strong but not perfect in very sharp positions.
-* All findings are **associations**: they say what happened with each move, not what would happen if a particular player switched
-  moves.
+* The data are aggregate counts per position, not individual games. Online and over-the-board games differ in time control and setting
+  as well as in the players' strength.
+* Stockfish was run at a fixed depth (18). That is strong, but evaluations of very sharp positions can change at greater depth.
+* All findings are associations. They describe the moves that were played and the scores that followed, not what would happen if a
+  particular player switched moves.
 
 Technical details, code and data are in the *Technical details* menu.
+
+---
+
+*Drafting of this report was assisted by Claude [@claude2026]; see the [LLM usage log](../technical-details/llm-usage-log.qmd).*
