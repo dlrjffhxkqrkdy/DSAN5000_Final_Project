@@ -1,43 +1,77 @@
 # What Is an Opening Move Worth? Engine Evaluation vs. Practical Results in Master and Club Chess
 
-DSAN 5000 final project. It measures how much a chess opening move's engine evaluation (Stockfish 19) is worth in
-real games, and how that differs between masters and strong online club players (Lichess 2000+).
+DSAN 5000 final project. It compares Stockfish 19's evaluation of chess opening moves with the results of the games in which they
+were played, in two Lichess databases: Masters (over-the-board, 2200+) and Lichess 2000+ (online blitz, rapid and classical).
+
+Website: **<add the GU Domains URL>**
 
 ## Repository layout
 
 | Path | What it holds |
 |---|---|
-| `index.qmd` | Landing page: topic, literature review, research questions, about me |
-| `report/report.qmd` | Non-technical final report |
-| `technical-details/*/main.ipynb` | Data collection, cleaning, EDA, unsupervised and supervised learning |
+| `index.qmd` | Landing page: introduction, literature review, research questions, about me |
+| `report/report.qmd`, `report/figures/` | Non-technical final report and its figures |
+| `technical-details/*/main.ipynb` | Data collection, cleaning, EDA, unsupervised and supervised learning (saved with outputs) |
 | `technical-details/progress-log.qmd`, `llm-usage-log.qmd` | Logs |
-| `code/opening_tagger/` | Data collection package: Lichess opening-explorer API client, Stockfish evaluation, breadth-first crawl |
-| `code/analysis/` | Analysis pipeline behind the interactive opening study (regressions, choice model, transpositions, opening groups, sharpness) |
-| `data/raw-data/`, `data/processed-data/` | Data (not in git; see below) |
-| `assets/interactive/opening_study.html` | Interactive, bilingual (EN/KR) opening explorer built from the analysis (not in git; deployed with the site) |
+| `code/opening_tagger/` | Collector: Lichess opening-explorer API client, Stockfish evaluation, breadth-first crawl |
+| `code/analysis/` | Analysis pipeline behind the interactive opening study |
+| `code/export_data.py` | Copies collection and pipeline outputs into `data/` under the names the notebooks use |
+| `code/report_figures.py` | Draws the report's figures from `data/processed-data/` |
+| `data/` | Raw and processed data (**not in Git**, see below) |
+| `assets/interactive/opening_study.html` | Interactive bilingual opening study (**not in Git**, 37 MB; included in the data download) |
 
-## Data
+## Path A: reproduce the notebooks, figures and website from the published data
 
-Data files are not committed. Download them from: **<add the data link here>** and unpack into `data/`.
-
-## How to run
+This is the quick path (minutes). It needs Python 3.10+, the packages in `requirements.txt` and Quarto.
 
 ```bash
+git clone https://github.com/dlrjffhxkqrkdy/DSAN5000_Final_Project.git
+cd DSAN5000_Final_Project
 pip install -r requirements.txt
 
-# 1. Collect (needs a Lichess API token and Stockfish 19; takes hours, results are cached)
-export LICHESS_TOKEN=...            # https://lichess.org/account/oauth/token
-cd code && ./run_full.sh masters    # Masters database
-./run_lichess_nobullet.sh           # Lichess 2000+ (blitz, rapid, classical)
+# 1. Download the data archive from <add the data link here> and unpack it in the repository root.
+#    It creates data/raw-data/, data/processed-data/pipeline/ and assets/interactive/opening_study.html.
 
-# 2. Analysis pipeline (optional; its outputs are in data/processed-data/pipeline/)
-cd analysis && ./run_all.sh masters && ./run_all.sh lichess_nb
+# 2. Re-run the notebooks in order (Data Cleaning writes data/processed-data/*.parquet, which the later notebooks read)
+for nb in data-collection data-cleaning eda unsupervised-learning supervised-learning; do
+  jupyter nbconvert --to notebook --execute --inplace "technical-details/$nb/main.ipynb"
+done
 
-# 3. Notebooks and site
-quarto render        # executes nothing new: notebooks are saved with their outputs
-./build.sh           # render, push to GitHub, sync to GU Domains
+# 3. Redraw the report figures and render the site into _site/
+python3 code/report_figures.py
+quarto render
 ```
+
+The notebooks are committed with their outputs, so `quarto render` alone also rebuilds the site without re-running them.
+
+## Path B: collect everything again from the Lichess API
+
+This path takes several days of crawling on one machine. It needs, in addition, a Lichess API token (free, no scopes:
+<https://lichess.org/account/oauth/token/create>) and the Stockfish 19 binary for your system saved as
+`code/stockfish/stockfish-macos-universal` (or pass another path with `--engine`).
+
+```bash
+cd code
+export LICHESS_TOKEN=...
+
+# 1. Crawls (resumable; the explorer responses and engine evaluations are cached in code/cache.sqlite)
+./run_full.sh masters              # Masters: positions with >= 100 games, moves >= 10, Stockfish depth 18
+./run_lichess_nobullet.sh          # Lichess 2000+ (blitz, rapid, classical), thresholds scaled to database size
+
+# 2. Analysis pipeline (writes code/analysis/out/ and the interactive study code/out/opening_study.html)
+analysis/run_pipeline.sh
+# optional second engine pass (about 3 hours) for the engine-gap measures, then rerun the pipeline
+(cd analysis && caffeinate -i python3 engine_multipv.py) && analysis/run_pipeline.sh
+
+# 3. Copy the results into data/ and assets/, then continue with Path A, step 2
+cd .. && python3 code/export_data.py
+```
+
+## Deployment
+
+`./build.sh` renders the site and, if you answer yes, commits and pushes to GitHub. Its GU Domains step (an `rsync` of `_site/` to the
+server) is commented out at the end of the script: edit the user name and path there, or upload `_site/` to GU Domains another way.
 
 ## Dependencies
 
-Python 3.10+, the packages in `requirements.txt`, Quarto, and (for collection only) Stockfish 19 and a Lichess API token.
+Python 3.10+ with the packages in `requirements.txt`; Quarto; for Path B also Stockfish 19 and a Lichess API token.

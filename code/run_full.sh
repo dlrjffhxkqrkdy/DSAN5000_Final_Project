@@ -6,7 +6,7 @@
 # Usage (from this folder):
 #   export LICHESS_TOKEN=lip_xxxxxxxx
 #   ./run_full.sh            # Masters, then Lichess
-#   ./run_full.sh masters    # Masters only
+#   ./run_full.sh masters    # Masters only (the database used in this project; Stockfish depth 18 by default)
 #   ./run_full.sh lichess    # Lichess only
 #   tail -f out/crawl.log    # in another Terminal tab, to watch progress
 set -eo pipefail
@@ -29,7 +29,7 @@ DBS="${*:-masters lichess}"
 for DB in $DBS; do
   caffeinate -i python3 -u -m opening_tagger crawl --db "$DB" \
     --engine "$ENGINE" --max-ply 0 --max-positions 0 \
-    --threads "${THREADS:-6}" --hash 1024 --depth "${DEPTH:-22}" 2>&1 | tee -a out/crawl.log
+    --threads "${THREADS:-6}" --hash 1024 --depth "${DEPTH:-18}" 2>&1 | tee -a out/crawl.log
 done
 
 REPORT_IN=()
