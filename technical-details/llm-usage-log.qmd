@@ -3,8 +3,8 @@ title: "LLM usage log"
 ---
 
 This project was carried out with substantial help from **Claude (Anthropic, Opus 5.5)** [@claude2026], used through claude.ai from
-late November to early December 2026. This page records what it was used for. Code and text produced with its help are marked by
-the citation above.
+late November to early December 2026. This page records what it was used for. Every page of the site that was drafted with its help ends
+with a note citing it [@claude2026].
 
 <!-- Check this page against the course's LLM policy and edit it so it matches what you actually did and reviewed yourself. -->
 
@@ -24,7 +24,15 @@ the citation above.
 ## Writing
 
 * Drafting page text (landing page, report, technical pages) from the analysis results, and proofreading.
-* Summarising the related literature. All references were checked against their publishers' pages.
+* Summarising the related literature. Each reference was located and checked against its publisher's page with Claude's web search
+  during drafting.
+* Revising the site after a review of the draft (see below).
+
+## Review of the draft: ChatGPT
+
+After the draft was complete, **ChatGPT-6.2 Astra (OpenAI)** [@chatgpt2026astra] was used to review it against the assignment
+instructions, the code and the data, and to point out unclear or inaccurate statements. It did not generate any text, code or results
+for the project. The changes made in response to its review were drafted with Claude, as described above.
 
 ## What I did myself
 

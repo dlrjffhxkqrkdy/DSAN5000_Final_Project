@@ -4,8 +4,7 @@ title: "Progress log"
 
 ## Team
 
-**[Your name]** — individual project ([About me](../index.qmd#about-me)). Role: everything — topic, data collection, analysis,
-modelling, website.
+**Seunghyun Hwang** ([About me](../index.qmd#about-me)). I worked on this project individually.
 
 ## To-do
 
@@ -18,14 +17,14 @@ modelling, website.
 
 <!-- Dates before 1 Dec are approximate: check them against your own notes or commit history. -->
 
-**Late November 2026 — topic and first data**
+**25-27 November 2026 — topic and first data**
 
 * [x] Chose the topic: the practical value of chess opening moves (engine eval vs. results), using the Lichess opening explorer and Stockfish 19
 * [x] Wrote the collector (`code/opening_tagger`): explorer API client with token, rate-limit handling and caching; Stockfish evaluation; breadth-first crawl
 * [x] Collected the Masters database (≥ 100 games per position, depth 18): 50,544 positions
 * [x] First analysis with 27 fixed "tags"; decided to replace them with regressions
 
-**End of November 2026 — second database**
+**28-30 November 2026 — second database**
 
 * [x] Scaled thresholds to database size and collected Lichess 2000+ (first with bullet, then blitz/rapid/classical only): 29,486 positions
 * [x] Within-position regressions of score on eval; conditional-logit choice model; transposition analysis and route-merged pick rates
@@ -46,4 +45,13 @@ modelling, website.
 **6 Dec 2026**
 
 * [x] Board viewer in the interactive study
-* [x] Ported the project to the DSAN 5000 template: data collection, cleaning, EDA, unsupervised and supervised learning notebooks, landing page and report
+* [x] Organised the project to the DSAN 5000 template: data collection, cleaning, EDA, unsupervised and supervised learning notebooks, landing page and report
+
+**7 Dec 2026 (revision after review)**
+
+* [x] Defined matched positions as positions with at least two candidate moves in both databases (11,059) and used them for every
+  same-position result and figure
+* [x] Supervised learning: compared models by cross-validation on the training data and evaluated only the selected model on the test
+  set; checked how much the classifiers depend on the number of candidate moves
+* [x] README: two complete reproduction paths; export script for the data folders
+* [x] Rewrote the landing page, report and technical pages for accuracy and clarity
