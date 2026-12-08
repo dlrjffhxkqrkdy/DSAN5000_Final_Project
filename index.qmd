@@ -81,7 +81,6 @@ its real alternatives, comparisons of the same positions across the two levels, 
 
 ## About me
 
-<!-- Write a short introduction: name, program, interests, contact, links (GitHub, LinkedIn, personal site). -->
 **Seunghyun Hwang** is a graduate student in Data Science and Analytics (DSAN) at Georgetown University. He was born in South Korea, finished high school in Shanghai, China, and earned a BSc (Hons) in Mathematics from the University of Manchester in the UK. His interests include finance, sports (especially baseball and football) and strategy games (especially chess and Sid Meier's Civilization).
 
 He knew this project had to be about chess while watching the 2026 World Championship match between Gukesh Dommaraju (born 2006) and Javokhir Sindarov (born 2005), two players of his own generation.

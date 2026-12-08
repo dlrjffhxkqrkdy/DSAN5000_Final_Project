@@ -15,8 +15,6 @@ title: "Progress log"
 
 ## Log
 
-<!-- Dates before 1 Dec are approximate: check them against your own notes or commit history. -->
-
 **25-27 November 2026 — topic and first data**
 
 * [x] Chose the topic: the practical value of chess opening moves (engine eval vs. results), using the Lichess opening explorer and Stockfish 19
@@ -55,3 +53,6 @@ title: "Progress log"
   set; checked how much the classifiers depend on the number of candidate moves
 * [x] README: two complete reproduction paths; export script for the data folders
 * [x] Rewrote the landing page, report and technical pages for accuracy and clarity
+* [x] GitHub repository: added the data download link, the README and the license; checked that all code is included and the data is linked from Google Drive
+* [x] Checked the site on GU Domains and fixed broken links
+* [x] Printed the seven sections to one PDF; zipped the site and the code

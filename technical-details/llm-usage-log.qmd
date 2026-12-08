@@ -6,8 +6,6 @@ This project was carried out with substantial help from **Claude (Anthropic, Opu
 late November to early December 2026. This page records what it was used for. Every page of the site that was drafted with its help ends
 with a note citing it [@claude2026].
 
-<!-- Check this page against the course's LLM policy and edit it so it matches what you actually did and reviewed yourself. -->
-
 ## Brainstorming and design
 
 * Discussing the research question, the choice of databases (Masters, Lichess 2000+ without bullet) and the game thresholds.
@@ -36,9 +34,6 @@ for the project. The changes made in response to its review were drafted with Cl
 
 ## What I did myself
 
-<!-- Describe your own contribution: decisions you made, results you checked, text you rewrote, runs you performed
-     (e.g. running the crawls and the engine on your own machine), and how you verified the outputs. -->
-
 I made several key decisions for the project.
 
 Initially, I planned to run Stockfish 19 at Depth 22, but the processing time took too long (expected at least week!), so I settled on Depth 18.
@@ -52,3 +47,9 @@ Originally, I planned to assign one of 27 "tags" to each move and position based
 I also introduced a "group order" system to categorize the data by opening family. For example, branches splitting at ply 1 are assigned to Group 1 (such as the King's Pawn Opening, Queen's Pawn Opening, Réti Opening, and English Opening), subgroups splitting at ply 2 are assigned to Group 2 (such as the Open Game and Sicilian Defense), subgroups splitting at ply 3 are assigned to Group 3, and so on. Using the Lichess openings database, I grouped all subsequent sub-variations under their respective parent categories.
 
 I also added "sharpness" as an extra metric for comparison.
+
+In overall process, I used the Lichess opening explorer API to collect data on the number of games played for each position and move, and then evaluated each position with Stockfish 19. I kept positions and moves that met a game-count threshold in each database, allowing for comparisons between moves and their real alternatives, as well as comparisons of the same positions across the two levels.
+
+Finally, I designed the interactive report to be bilingual (English/Korean) and included features such as signals, filters, and a board viewer to enhance user experience.
+
+I also made sure to include a data download link and a README in the GitHub repository, and checked that all code is included and the data is linked from Google Drive. I verified that the site worked correctly on GU Domains and fixed any broken links.
