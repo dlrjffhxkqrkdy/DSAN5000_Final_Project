@@ -5,20 +5,37 @@ subtitle: "Engine evaluation vs. practical results in master and club chess"
 
 ## Introduction
 
+:::: {.columns}
+::: {.column width="38%"}
+![The position after 1.d4 d5 2.c4 dxc4 3.e4 e5, White to move. Green arrow: 4.Nf3, Stockfish's choice. Orange arrow:
+4.d5.](assets/images/intro_position.svg){fig-alt="Chess board after 1.d4 d5 2.c4 dxc4 3.e4 e5 with arrows for 4.Nf3 and 4.d5"}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="58%"}
+| White's 4th move | Stockfish 19 (pawns) | Masters | Lichess 2000+ |
+|---|---:|---:|---:|
+| **4.Nf3** | +0.32 | **98.5%** | **53.6%** |
+| **4.d5** | −0.92 | 1.1% | **39.8%** |
+| 4.Bxc4 | −0.77 | – | 4.1% |
+| 4.dxe5 | −0.42 | – | 2.0% |
+| *Games in this position* | | *2,679* | *233,484* |
+
+Share of games in which each move was played. Evaluations are from White's side at depth 18. "–": played too rarely to be kept
+in the data.
+:::
+::::
+
 After 1.d4 d5 2.c4 dxc4 3.e4 e5, Stockfish prefers 4.Nf3. Masters played it in 98.5% of the 2,679 games that reached this position. On
 Lichess, players rated 2000 or higher chose it in 53.6% of 233,484 games, and 39.8% played 4.d5, which Stockfish rates about 1.2 pawns
 lower. That difference raises two questions. How closely do players at each level follow the engine, and how much better do its
 preferred moves score in practice?
 
-Chess engines have been stronger than the best humans for decades. IBM's Deep Blue beat the reigning world champion, Garry Kasparov,
-in a 1997 match with two wins, three draws and one loss [@campbell2002deep]. In 2017 DeepMind's AlphaZero learned to play through
-self-play, without human-written evaluation rules [@silver2018general], and today's top engines all use neural networks in some form.
-Stockfish is rated about 3,650 on computer rating lists [@ccrl]; the highest rating any human has reached is Magnus Carlsen's 2,882.
-Taken at face value, the Elo formula [@elo1978rating] gives Stockfish an expected score of about 98.8% against Carlsen at his peak,
-although engine and human ratings come from separate pools of players, so the comparison is only indicative.
+Engines have outplayed the best humans since IBM's Deep Blue beat Garry Kasparov in 1997 [@campbell2002deep]. Since DeepMind's
+AlphaZero learned the game through self-play [@silver2018general], the top engines have used neural networks in some form.
 
-Lichess and Chess.com both offer engine analysis after every game. After a game, a player can check which opening move Stockfish
-preferred, but the evaluation bar gives no indication of how often players scored well with that move. A human is more likely to go
+Lichess and Chess.com let players review their games with an engine. The evaluation bar shows which move the engine preferred, but not
+how often players scored well with that move. A human is more likely to go
 wrong in complex, sharp positions, even when the engine rates them as favourable. Other moves are rarely played despite a reasonable
 evaluation, because traditional theory regards them as offbeat or because they leave the known opening lines early.
 
@@ -27,7 +44,7 @@ levels: **masters** and strong **club players** (Lichess players rated 2000+, in
 
 ## The question
 
-An engine's evaluation describes perfect play. My question is how a move's evaluation relates to the **score** of the players who chose
+Stockfish estimates which side stands better after searching a position to a fixed depth. My question is how a move's evaluation relates to the **score** of the players who chose
 it, counting a win as 1 point, a draw as ½ and a loss as 0, and whether that relationship differs between the two levels.
 
 I compared the scores of moves played from the same position in two Lichess game databases: the *Masters* database (over-the-board games
@@ -40,8 +57,8 @@ since 2013, about 692 million games). Every common opening position and move was
   and whether that depends on the level of play.
 * **For opening preparation tools.** Moves could be ranked by their practical results at the user's level, not by engine evaluation
   alone, and lines that are easy to go wrong in, or that transpose into other openings, could be flagged.
-* **More generally.** Chess is a well-measured case of a common situation: an expert system's recommendation compared with what people
-  actually do with it [@mcilroyyoung2020maia].
+* **For analysis.** The data allow three quantities to be compared for the same move: its engine evaluation, its popularity and the
+  score of the players who chose it.
 
 ## Related work
 
@@ -81,14 +98,14 @@ its real alternatives, comparisons of the same positions across the two levels, 
 
 ## About me
 
-**Seunghyun Hwang** is a graduate student in Data Science and Analytics (DSAN) at Georgetown University. He was born in South Korea, finished high school in Shanghai, China, and earned a BSc (Hons) in Mathematics from the University of Manchester in the UK. His interests include finance, sports (especially baseball and football) and strategy games (especially chess and Sid Meier's Civilization).
+**Seunghyun Hwang.** I am a graduate student in Data Science and Analytics (DSAN) at Georgetown University. I was born in South Korea, finished high school in Shanghai, China, and earned a BSc (Hons) in Mathematics from the University of Manchester in the UK. My interests include finance, sports (especially baseball and football) and strategy games (especially chess and Sid Meier's Civilization).
 
-He knew this project had to be about chess while watching the 2026 World Championship match between Gukesh Dommaraju (born 2006) and Javokhir Sindarov (born 2005), two players of his own generation.
+I chose chess for this project while watching the 2026 World Championship match between Gukesh Dommaraju (born 2006) and Javokhir Sindarov (born 2005), two players of my own generation.
 
 ## Data and interactive results
 
-* The full interactive opening study (bilingual, with every opening group, signals and a board viewer) is
-  [here](assets/interactive/opening_study.html).
+* [Explore the opening groups on the board](assets/interactive/opening_study.html): the full interactive study, in English and
+  Korean, with every opening group, its measures and signals, and a board for each position.
 * Code: [GitHub repository](https://github.com/dlrjffhxkqrkdy/DSAN5000_Final_Project).
 * Data download: [`DSAN5000_data.zip` on Google Drive](https://drive.google.com/drive/folders/1u1lk8WEpJm3fImOQAPUgsbnvxgaSn8fr?usp=sharing) (118 MB; raw and processed data and the interactive study,
   which are not stored in the Git repository).

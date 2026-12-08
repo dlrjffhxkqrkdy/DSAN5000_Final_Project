@@ -8,9 +8,6 @@ title: "Progress log"
 
 ## To-do
 
-* [ ] Add the data download link (Home page, README)
-* [ ] Fill in the About-me section
-* [ ] Deploy to GU Domains and check every page
 * [ ] Print the seven sections to one PDF; zip the site and the code
 
 ## Log
@@ -53,6 +50,14 @@ title: "Progress log"
   set; checked how much the classifiers depend on the number of candidate moves
 * [x] README: two complete reproduction paths; export script for the data folders
 * [x] Rewrote the landing page, report and technical pages for accuracy and clarity
-* [x] GitHub repository: added the data download link, the README and the license; checked that all code is included and the data is linked from Google Drive
-* [x] Checked the site on GU Domains and fixed broken links
-* [x] Printed the seven sections to one PDF; zipped the site and the code
+* [x] Added the data download link (Home page, README) and the About-me section
+* [x] GitHub repository: README; checked that all code is included and the data is linked from Google Drive
+* [x] Deployed to GU Domains and checked the pages
+
+**7 Dec 2026 (second review)**
+
+* [x] Multi-class model: replaced the pick-weighted `ev_dev` and `rating_dev`, which carried the target indirectly, with unweighted
+  versions; re-ran cross-validation and the test (macro F1 0.69 → 0.62)
+* [x] Used the same standard errors (clustered by opening family) in the report, the EDA and the interactive study
+* [x] Landing page: board and selection rates for the opening example; report headings matched to the research questions
+* [x] Deployment script stops if rendering fails

@@ -3,7 +3,6 @@ import json
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import statsmodels.api as sm
 
 OUT, FIG = "data/processed-data/", "report/figures/"
 moves = pd.read_parquet(OUT + "moves.parquet")
@@ -13,20 +12,14 @@ COL = {"masters": "#1f5fbf", "lichess2000": "#e07b39"}
 plt.rcParams.update({"figure.dpi": 150, "axes.spines.top": False, "axes.spines.right": False, "font.size": 11})
 
 
-def slope(d, rating):
-    d = d[d.n_cand >= 2].dropna(subset=["rating"]).copy()
-    g = d.groupby("fen_before")
-    for c in ["S", "ev_dev", "rating"]:
-        d[c + "_w"] = d[c] - (d[c] * d.move_games).groupby(d.fen_before).transform("sum") / g.move_games.transform("sum")
-    X = d[["ev_dev_w", "rating_w"]].assign(rating_w=d.rating_w / 100) if rating else d[["ev_dev_w"]]
-    cl = d.path_san.str.split().str[:4].str.join(" ").astype("category").cat.codes
-    m = sm.WLS(d.S_w, X, weights=d.move_games).fit(cov_type="cluster", cov_kwds={"groups": cl})
-    return m.params.iloc[0] * 100, m.bse.iloc[0] * 100
-
-
 # 1. value of a pawn
 labels = ["All positions", "Adjusted for average\nmover rating", "Matched positions,\nadjusted for mover rating"]
-vals = {k: [slope(d, False), slope(d, True), slope(d[d.matched_position], True)] for k, d in moves.groupby("db")}
+# estimates come from the analysis pipeline's result file, so the report, the EDA and the interactive study show the same numbers:
+# within-position WLS weighted by games, standard errors clustered by opening family (pipeline/matched.py)
+MJ = json.load(open(OUT + "pipeline/matched.json"))
+KEY = {"masters": "masters", "lichess2000": "lichess_nb"}
+vals = {k: [tuple(MJ[f"{KEY[k]}_all"]["A1_games"]["evc"]), tuple(MJ[f"{KEY[k]}_all"]["A1_rating_ctrl"]["evc"]),
+            tuple(MJ[f"{KEY[k]}_shared"]["A1_rating_ctrl"]["evc"])] for k in KEY}
 fig, ax = plt.subplots(figsize=(8, 4))
 x = np.arange(3)
 for i, k in enumerate(["masters", "lichess2000"]):
@@ -61,9 +54,17 @@ for k, d in eg.groupby("db"):
     gb = d.groupby(pd.cut(d.best_gap, [-.01, .1, .3, .6, 1, 3.01]), observed=True).loss_cp
     g, n = gb.median(), gb.size()
     ax.plot(range(len(g)), g.values, color=COL[k], lw=2.5, marker="o", label=DB[k])
-ax.set_xticks(range(5), [f"{l}\n(n = {c:,})" for l, c in zip(["< 0.1", "0.1–0.3", "0.3–0.6", "0.6–1", "≥ 1"], n.values)])
-ax.set(xlabel="how much better the engine's top move is than its second choice (pawns)", ylabel="median evaluation loss per move (cp)")
-ax.set_title("Evaluation loss by gap between the engine's top two moves"); ax.legend(frameon=False)
+ax.set_xticks(range(5), [f"{l}\n(n = {c:,})" for l, c in zip(["≤ 0.1", "0.1–0.3", "0.3–0.6", "0.6–1", "> 1"], n.values)])
+ax.set(xlabel="how much better Stockfish's top move is than its second choice (pawns)", ylabel="median evaluation loss per move (cp)")
+ax.set_title("Evaluation loss by gap between Stockfish's top two moves"); ax.legend(frameon=False)
 fig.tight_layout(); fig.savefig(FIG + "only_move.png"); plt.close(fig)
 print("figures written; per pawn (estimate, SE):", {k: [(round(v[0], 2), round(v[1], 2)) for v in vv] for k, vv in vals.items()})
 print("positions per gap bin:", n.to_dict())
+
+# 4. board for the landing page: the position after 1.d4 d5 2.c4 dxc4 3.e4 e5, with 4.Nf3 (green) and 4.d5 (orange)
+import chess
+import chess.svg
+board = chess.Board("rnbqkbnr/ppp2ppp/8/4p3/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 0 4")
+arrows = [chess.svg.Arrow(chess.G1, chess.F3, color="#2e8b57cc"), chess.svg.Arrow(chess.D4, chess.D5, color="#e07b39cc")]
+open("assets/images/intro_position.svg", "w").write(chess.svg.board(board, arrows=arrows, size=360, coordinates=True))
+print("board written: assets/images/intro_position.svg")

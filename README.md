@@ -62,8 +62,12 @@ export LICHESS_TOKEN=...
 
 # 2. Analysis pipeline (writes code/analysis/out/ and the interactive study code/out/opening_study.html)
 analysis/run_pipeline.sh
-# optional second engine pass (about 3 hours) for the engine-gap measures, then rerun the pipeline
+# second engine pass (MultiPV 4, about 3 hours) for the engine-gap measures, then rerun the pipeline.
+# Path A's data already contain its results (stockfish_multipv.csv, engine_sharpness.parquet); starting from empty, it is
+# required to reproduce every output, because the Data Collection and Data Cleaning notebooks read those files.
 (cd analysis && caffeinate -i python3 engine_multipv.py) && analysis/run_pipeline.sh
+# reference only: the two "with bullet" tabs of the interactive study need the earlier Lichess crawl that included bullet
+./run_full.sh lichess && analysis/run_all.sh lichess && (cd analysis && COMPARE=lichess python3 compare.py) && analysis/run_pipeline.sh
 
 # 3. Copy the results into data/ and assets/, then continue with Path A, step 2
 cd .. && python3 code/export_data.py

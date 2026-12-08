@@ -24,32 +24,43 @@ with a note citing it [@claude2026].
 * Drafting page text (landing page, report, technical pages) from the analysis results, and proofreading.
 * Summarising the related literature. Each reference was located and checked against its publisher's page with Claude's web search
   during drafting.
-* Revising the site after a review of the draft (see below).
+* Revising the site after two reviews of the draft (see below).
 
 ## Review of the draft: ChatGPT
 
-After the draft was complete, **ChatGPT-6.2 Astra (OpenAI)** [@chatgpt2026astra] was used to review it against the assignment
-instructions, the code and the data, and to point out unclear or inaccurate statements. It did not generate any text, code or results
-for the project. The changes made in response to its review were drafted with Claude, as described above.
+After the draft was complete, I used **ChatGPT-6.2 Astra (OpenAI)** [@chatgpt2026astra] twice to review it against the assignment
+instructions and to check whether the report matched the code and the data. Its feedback pointed out unclear or inaccurate statements
+and included suggested wording for the opening example and several interpretations. In the second review it also re-ran the
+multi-class model with differently weighted features, which showed that two features carried the target indirectly. I re-ran that
+analysis with corrected features (Supervised Learning, section 3). I used Claude when revising the site.
 
 ## What I did myself
 
-I made several key decisions for the project.
+I made the following decisions myself.
 
-Initially, I planned to run Stockfish 19 at Depth 22, but the processing time took too long (expected at least week!), so I settled on Depth 18.
+I initially chose depth 22 for Stockfish 19. I switched to depth 18 after estimating that the deeper run would take at least a week.
 
-For the comparison groups, I chose master games and high-rated amateur games, setting the cutoff for the latter at a Lichess rating of 2000+. Players below that rating generally lack a solid grasp of chess theory, which felt a bit off from the point of this project: comparing top human judgment against engine evaluation.
+I compared master games with high-rated online games and set the online cutoff at a Lichess rating of 2000, because I wanted a
+comparison group with substantial competitive experience.
 
-At first, I intended to include Classical, Rapid, Blitz, and Bullet games. However, after looking at early data that included Bullet, I realized that the extremely short time control forces players to rely heavily on memorized lines or split-second intuition instead of careful calculation, likely inflating the share of inaccurate moves. When I checked a follow-up dataset excluding Bullet, the number of random, thoughtless moves dropped noticeably.
+I excluded bullet games because their time constraints differ substantially from blitz, rapid and classical games. The first Lichess
+crawl included bullet, and I kept those results in the interactive study as a reference.
 
-Originally, I planned to assign one of 27 "tags" to each move and position based on combinations of engine evaluation, move pick rate, and actual win rate. Instead of relying on tags built on arbitrary cutoffs, I decided it made more sense to evaluate and compare these three metrics directly using methods like regression analysis. This formed the basis of the evaluation structure currently used in the project.
+I dropped my first scheme of 27 "tags" per move, built from combinations of engine evaluation, pick rate and win rate, because small
+changes to the cutoffs could change a move's label. I then estimated the relationships between evaluation, score and popularity
+directly with regressions.
 
-I also introduced a "group order" system to categorize the data by opening family. For example, branches splitting at ply 1 are assigned to Group 1 (such as the King's Pawn Opening, Queen's Pawn Opening, Réti Opening, and English Opening), subgroups splitting at ply 2 are assigned to Group 2 (such as the Open Game and Sicilian Defense), subgroups splitting at ply 3 are assigned to Group 3, and so on. Using the Lichess openings database, I grouped all subsequent sub-variations under their respective parent categories.
+I introduced a "group order" system to categorize the data by opening family. For example, branches splitting at ply 1 are assigned to Group 1 (such as the King's Pawn Opening, Queen's Pawn Opening, Réti Opening, and English Opening), subgroups splitting at ply 2 are assigned to Group 2 (such as the Open Game and Sicilian Defense), subgroups splitting at ply 3 are assigned to Group 3, and so on. Using the Lichess openings database, I grouped all subsequent sub-variations under their respective parent categories.
 
-I also added "sharpness" as an extra metric for comparison.
+I added "sharpness" as a further measure: how much evaluation players lose in an opening family, and how often its games end
+decisively compared with similar games.
 
-In overall process, I used the Lichess opening explorer API to collect data on the number of games played for each position and move, and then evaluated each position with Stockfish 19. I kept positions and moves that met a game-count threshold in each database, allowing for comparisons between moves and their real alternatives, as well as comparisons of the same positions across the two levels.
+I ran the data collection and the Stockfish evaluations on my own computer: the Lichess opening explorer API for the number of games
+of each position and move, then Stockfish 19 for every position. I kept positions and moves that met a game-count threshold in each
+database, so that moves can be compared with their real alternatives and the same positions with each other across the two levels.
 
-Finally, I designed the interactive report to be bilingual (English/Korean) and included features such as signals, filters, and a board viewer to enhance user experience.
+I designed the interactive study to be bilingual (English/Korean). Its signals and filters pick out lines by their measures, and the
+board viewer lets readers inspect the position behind each opening line.
 
-I also made sure to include a data download link and a README in the GitHub repository, and checked that all code is included and the data is linked from Google Drive. I verified that the site worked correctly on GU Domains and fixed any broken links.
+I added a data download link and a README to the GitHub repository, checked that all code is included and that the data is linked from
+Google Drive, and checked the deployed site on GU Domains.

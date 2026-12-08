@@ -5,11 +5,18 @@ dir1=${PWD}
 # START FRESH
 rm -rf _site;
 
-# BUILD WEBSITE
-quarto render
+# BUILD WEBSITE (stop here if rendering fails, so a broken or partial _site is never pushed or synced)
+if ! quarto render; then
+    echo "quarto render failed: nothing was pushed or synced."; exit 1
+fi
+for f in _site/index.html _site/report/report.html; do
+    if [ ! -s "$f" ]; then echo "$f is missing: nothing was pushed or synced."; exit 1; fi
+done
 
 # CLEAN UP 
 cd _site; for i in $(find  ./ -name .DS_Store); do rm $i; done; cd "$dir1"
+# remove empty duplicate folders such as "technical-details 2" that iCloud Desktop sync can create
+find _site -depth -type d -empty -name '* [0-9]*' -exec rmdir {} \;
 
 # SET CORRECT PERMISSIONS FOR ALL FILES 
 for i in $(find _site -type f); do chmod 644 $i; done

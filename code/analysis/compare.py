@@ -175,13 +175,13 @@ if _mf.exists():
     items.append((
         "The gap survives on identical positions.",
         f"On the {k:,} positions in both trees, a pawn of eval is worth {_m['A1_games']['evc'][0]} pts among masters vs "
-        f"{_o['A1_games']['evc'][0]} pts at {lo}. Controlling for the strength of the players who chose the move, it is "
+        f"{_o['A1_games']['evc'][0]} pts at {lo}. Adjusting for the average rating of the players who chose each move, it is "
         f"{_m['A1_rating_ctrl']['evc'][0]} ±{_m['A1_rating_ctrl']['evc'][1]} vs {_o['A1_rating_ctrl']['evc'][0]} ±{_o['A1_rating_ctrl']['evc'][1]} pts: "
-        "at 2000+ the opening eval adds little once you know who plays the move (within most families it is 1–3 pts; see Opening groups).",
+        "in these matched 2000+ positions, higher evaluations had little association with score after that adjustment (± is the standard error; within most families the effect is 1–3 pts; see Opening groups).",
         "같은 포지션끼리 비교해도 차이가 남아요.",
         f"두 트리에 공통으로 있는 포지션 {k:,}개에서 평가 1폰의 가치는 마스터 {_m['A1_games']['evc'][0]}%p, {lk} {_o['A1_games']['evc'][0]}%p예요. "
-        f"그 수를 고른 선수들의 실력이 같다고 보면(동실력시) {_m['A1_rating_ctrl']['evc'][0]} ±{_m['A1_rating_ctrl']['evc'][1]}%p 대 "
-        f"{_o['A1_rating_ctrl']['evc'][0]} ±{_o['A1_rating_ctrl']['evc'][1]}%p예요. 2000+에서는 누가 두는지를 알고 나면 오프닝 평가가 더해 주는 정보가 적어요 "
+        f"각 수를 선택한 선수들의 평균 레이팅을 보정하면 {_m['A1_rating_ctrl']['evc'][0]} ±{_m['A1_rating_ctrl']['evc'][1]}%p 대 "
+        f"{_o['A1_rating_ctrl']['evc'][0]} ±{_o['A1_rating_ctrl']['evc'][1]}%p예요(±는 표준오차). 같은 포지션의 2000+에서는 평균 레이팅을 보정하고 나면 엔진 평가와 득점의 관련이 거의 보이지 않아요 "
         "(계열별로 보면 대부분 1–3%p, 오프닝 그룹 탭 참고)."))
 items += [
     ("Masters follow the engine more closely.",

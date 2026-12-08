@@ -131,13 +131,13 @@ def elo(pts):
 
 
 UNITS_EN = ("<b>How to read “pts”.</b> Results are measured as the mover's <b>expected score</b>: 1 for a win, ½ for a draw, "
-            "0 for a loss, averaged over the games and shown on a 0–100 scale (50 = even results). <b>“pts” are percentage points "
+            "0 for a loss, averaged over the games and shown on a 0–100 scale (50 means an average of half a point per game). <b>“pts” are percentage points "
             "of this expected score</b>, a different scale from the engine's: +1 pt means one extra game point per 100 games "
             "(one loss in 100 games turned into a win, or two draws turned into wins). The engine eval is in pawns, so "
             "<b>“pts per pawn”</b> is how much higher the expected score of a move is when the engine rates it one pawn better than the "
             "alternatives. Near 50%, 1 pt corresponds to about 7 Elo of rating difference, so 9.4 pts ≈ 66 Elo and 3.6 pts ≈ 25 Elo.")
 UNITS_KO = ("<b>‘%p’ 읽는 법.</b> 결과는 두는 쪽의 <b>기대득점</b>으로 재요. 이기면 1, 비기면 ½, 지면 0을 대국마다 주고 평균을 낸 뒤 "
-            "0–100 척도로 나타냈어요(50 = 승패가 반반). <b>%p는 이 기대득점의 퍼센트포인트 차이</b>로, 엔진 평가와는 다른 척도예요. "
+            "0–100 척도로 나타냈어요(50은 한 판당 평균 0.5점이라는 뜻이에요). <b>%p는 이 기대득점의 퍼센트포인트 차이</b>로, 엔진 평가와는 다른 척도예요. "
             "+1%p는 100판마다 승점이 1점 더 생긴다는 뜻이에요(100판 중 1판을 패배에서 승리로, 또는 2판을 무승부에서 승리로 바꾼 정도). "
             "엔진 평가는 폰 단위라서, <b>‘1폰당 %p’</b>는 엔진이 다른 후보 수보다 1폰 좋다고 평가한 수의 기대득점이 몇 %p 높은지를 뜻해요. "
             "기대득점 50% 근처에서 1%p는 Elo 레이팅 차이 약 7에 해당해서, 9.4%p는 약 66 Elo, 3.6%p는 약 25 Elo예요.")

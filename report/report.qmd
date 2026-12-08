@@ -11,16 +11,16 @@ online games, aggregated over 66,638 opening positions.
 * A one-pawn difference in evaluation corresponded to **9.4 percentage points of expected score among masters and 3.6 on Lichess**.
 * After adjusting for the players' average rating and comparing the same positions, the Masters estimate stayed clearly positive
   (4.0 points). The Lichess estimate was close to zero and too uncertain to establish a clear association.
-* Masters records followed the engine's ranking more closely, and the difference was largest in positions where Stockfish's top move
-  was well ahead of its second choice.
-* Opening families with more evaluation loss also had more decisive games. Both 1.e4 and 1.d4 openings appeared in every type of
-  family.
+* Move choices in the Masters database aligned more closely with Stockfish's rankings. The difference in evaluation loss was largest
+  in positions where Stockfish's top move was well ahead of its second choice.
+* Among masters, opening families with more evaluation loss also had more decisive games than expected. Both 1.e4 and 1.d4 openings
+  appeared in every type of family.
 
 Throughout the report, "score" means one point for a win, half a point for a draw and zero for a loss, averaged over the games in which
 a move was played and expressed as a percentage. One percentage point of expected score is roughly 7 rating points. I compared moves
 played from the same position, so each comparison is between real alternatives that players faced.
 
-## Finding 1: the evaluation is associated with much larger score differences among masters
+## How much is one pawn of evaluation worth in practice? (RQ1)
 
 ![Expected-score points per pawn of evaluation. Left: all positions. Middle: adjusted for the average rating of the players who chose
 each move. Right: the 11,059 positions with at least two candidate moves in both databases, adjusted for rating. Bars show 95%
@@ -32,14 +32,15 @@ chose each move. This is an adjustment of aggregate records, not a comparison of
 adjustment the estimates fell to 5.9 points for Masters and 1.2 for Lichess.
 
 The two databases do not cover the same positions, so I repeated the comparison on the 11,059 positions with at least two candidate
-moves in both. There the rating-adjusted estimate was 4.0 points per pawn for Masters (standard error 0.7) and 0.14 for Lichess
-(standard error 0.25). The Lichess estimate cannot be distinguished from zero in this sample.
+moves in both. There the rating-adjusted estimate was 4.0 points per pawn for Masters (standard error 1.0) and 0.14 for Lichess
+(standard error 0.5). The Lichess estimate cannot be distinguished from zero in this sample. Standard errors here, in the technical
+pages and in the interactive study all come from the same model, with games grouped by opening family.
 
-**What it means.** Among Lichess 2000+ players, the moves Stockfish prefers in the opening were not clearly associated with better
-scores once the players' rating is taken into account. One possible explanation, which these data cannot test, is that what happens
+**What it means.** In the matched Lichess positions, higher engine evaluations had little association with score after adjustment
+for the average rating of the players who chose each move. One possible explanation, which these data cannot test, is that what happens
 after the opening matters more at this level.
 
-## Finding 2: masters records follow the engine's ranking more closely
+## How closely do players follow the engine? (RQ2)
 
 ![Engine-following estimated by the choice model: the probability of choosing the higher-evaluated of two moves 0.3 pawn apart in the
 same position.](figures/engine_following.png){fig-alt="Bar chart of model-estimated engine-following for Masters and Lichess 2000+"}
@@ -50,27 +51,28 @@ every position counted once, the estimates were 71% and 60%. These are model est
 evaluation has no effect on the choice.
 
 The moves chosen also differ in a way a classifier can detect. Each record in the data is one move in one position in one database,
-summed over all its games. Using only the pick rate, popularity rank, number of candidate moves and engine evaluations, a gradient
-boosting model identified which database a record from the matched positions came from with 68% accuracy (ROC-AUC 0.75), against 56%
+summed over all its games. Using move frequency, engine evaluations and position features, including depth and side to move, but not
+ratings or results, a gradient boosting model identified which database a record from the matched positions came from with 68% accuracy (ROC-AUC 0.75), against 56%
 for always guessing the larger class. Masters records came from positions with fewer candidate moves (median 4 vs 6) and were closer to
 the best move played.
 
-## Finding 3: the gap is largest where one move stands out
+## Where do the two groups differ most? (RQ3)
 
 ![Median evaluation loss per move, by how far Stockfish's top move is ahead of its second choice, in the 11,059 matched positions. The
-number of positions in each group is shown under the axis.](figures/only_move.png){fig-alt="Line chart of evaluation loss by engine gap"}
+number of positions in each group is shown under the axis, and each group includes its upper bound. The horizontal axis uses
+Stockfish's top two moves. Loss is measured relative to the best move retained in the game data.](figures/only_move.png){fig-alt="Line chart of evaluation loss by engine gap"}
 
 *Evaluation loss* is how much worse, by Stockfish's evaluation, the moves players chose were than the best move played in that
-position. In most positions several moves are about equally good, and median losses were small in both databases. As Stockfish's top
-move pulled further ahead of its second choice, the median loss in the Lichess sample rose from 8.6 to 25 centipawns. In the Masters
-sample it stayed between about 5 and 8 centipawns across all five groups. Only 19 positions fell in the highest-gap group, so the
+position, in centipawns (cp; 100 cp = 1 pawn). In most positions several moves are about equally good, and median losses were small in both databases. As Stockfish's top
+move pulled further ahead of its second choice, the median loss in the Lichess sample rose from 8.6 to 25 cp (0.086 to 0.25 pawn). In the
+Masters sample it stayed between about 5 and 8 cp across all five groups. Only 19 positions fell in the highest-gap group, so the
 right-most values are uncertain.
 
 The opening position from the introduction is an example. After 1.d4 d5 2.c4 dxc4 3.e4 e5, Stockfish rated 4.Nf3 highest at depth 18.
 Masters played it in 98.5% of 2,679 games. On Lichess it was chosen in 53.6% of 233,484 games, and 4.d5, rated about 1.2 pawns lower,
 in 39.8%.
 
-## Finding 4: sharp openings are the ones where players lose evaluation
+## Which opening families had the largest evaluation losses and more decisive games than expected? (RQ3)
 
 I measured how *sharp* an opening family is with two numbers: the average evaluation loss of the moves actually played, and how often
 its games ended decisively compared with games of the same rating, evaluation and depth. In the Masters sample, families with larger
@@ -92,8 +94,10 @@ evaluation effect, the sharpest families were:
 Only about 6% of Lichess 2000+ games are draws, so decisiveness varies little there and the Lichess ranking rests mainly on evaluation
 loss.
 
-I also grouped 1,319 Masters opening families by nine measured features, without their names. The data fell into four broad,
-overlapping types:
+## Do opening families fall into types? (RQ4)
+
+I described 1,319 Masters opening families by nine measured features, without their names, and used four clusters to summarise them.
+Their profiles overlapped:
 
 | Type | Typical examples | Character |
 |---|---|---|
@@ -104,21 +108,24 @@ overlapping types:
 
 Both 1.e4 and 1.d4 openings appeared in each type, so the first move alone was a poor guide to the character of a line.
 
-## How well can these outcomes be predicted?
+## How well can these outcomes be predicted? (RQ5)
 
-On a test set of positions the models had not seen:
+I tested the models on positions they had not seen. Neighbouring positions of the same opening family can appear in both the
+training and the test data, so these results describe new positions, not new opening families.
 
-* a move's expected score was predicted with a mean absolute error of **3.3 percentage points**, mainly from its evaluation, the
-  database and the players' rating;
-* whether a move was the main move, an alternative or a sideline in its position was predicted with a macro F1 of **0.69** (0.21 for
-  always guessing the most common class). After the number of candidate moves, the move's evaluation relative to its alternatives was
-  the most useful feature.
+* A move's expected score was predicted with a mean absolute error of **3.3 percentage points**. The most useful features were its
+  evaluation, the database and the players' rating.
+* Whether a move was the main move, an alternative or a sideline in its position was predicted with a macro F1 of **0.62**, against
+  0.21 for always guessing the most common class. Macro F1 averages, over the three classes, a score that combines how many of a class's
+  moves were found and how many of the predictions were right (1 = perfect).
+* After the number of candidate moves, the most useful features were how far a move's evaluation was below the best candidate's and how
+  it compared with the average of the candidates.
 
 ## What to do with this
 
 * **Players** reviewing a line can look for positions like the 4.Nf3 example: one move is rated well above the alternatives, and many
-  players at their level choose something else. A player reviewing this line could start with 4.d5, which 39.8% of Lichess 2000+
-  players chose and Stockfish rated about 1.2 pawns below 4.Nf3.
+  players at their level choose something else. For this line, a useful review exercise is to compare the positions after 4.Nf3 and
+  4.d5 on the board.
 * **Coaches and course authors** can report, for a line, how its moves have scored at the student's level, not only how the engine
   rates them.
 * **Opening tools** could show, next to the engine's number, how that number has related to results at the user's level, and whether a
@@ -130,6 +137,8 @@ On a test set of positions the models had not seen:
 * The data are aggregate counts per position, not individual games. Online and over-the-board games differ in time control and setting
   as well as in the players' strength.
 * Stockfish was run at a fixed depth (18). That is strong, but evaluations of very sharp positions can change at greater depth.
+* Evaluation loss is measured against the best move kept in the data, that is, among moves played often enough to pass the game
+  thresholds, not against every legal move.
 * All findings are associations. They describe the moves that were played and the scores that followed, not what would happen if a
   particular player switched moves.
 
