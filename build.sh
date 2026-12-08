@@ -48,11 +48,13 @@ fi
 
 
 
-# PUSH WEBSITE TO GU DOMAINS 
-# printf 'Would you like to push to GU domains? (y/n)? '
-# read answer
-# if [ "$answer" != "${answer#[Yy]}" ] ;then 
-#     rsync -alvr --delete _site/* jfhgeorg@gtown.reclaimhosting.com:/home/jfhgeorg/public_html/dsan-5000/
-# else
-#     echo NOT PUSHING TO GU DOMAINS!
-# fi
+# PUSH WEBSITE TO GU DOMAINS
+# Target: https://seanhwang.georgetown.domains/dsan5000-project/
+# --delete removes files in the target folder that are not in _site/, so the target is this project's own folder only.
+printf 'Would you like to push to GU domains? (y/n)? '
+read answer
+if [ "$answer" != "${answer#[Yy]}" ] ;then 
+    rsync -avz --delete _site/ lgupwdbqqiho@seanhwang.georgetown.domains:/home/lgupwdbqqiho/public_html/dsan5000-project/
+else
+    echo NOT PUSHING TO GU DOMAINS!
+fi

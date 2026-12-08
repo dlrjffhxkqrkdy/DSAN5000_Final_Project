@@ -38,3 +38,17 @@ for the project. The changes made in response to its review were drafted with Cl
 
 <!-- Describe your own contribution: decisions you made, results you checked, text you rewrote, runs you performed
      (e.g. running the crawls and the engine on your own machine), and how you verified the outputs. -->
+
+I made several key decisions for the project.
+
+Initially, I planned to run Stockfish 19 at Depth 22, but the processing time took too long (expected at least week!), so I settled on Depth 18.
+
+For the comparison groups, I chose master games and high-rated amateur games, setting the cutoff for the latter at a Lichess rating of 2000+. Players below that rating generally lack a solid grasp of chess theory, which felt a bit off from the point of this project: comparing top human judgment against engine evaluation.
+
+At first, I intended to include Classical, Rapid, Blitz, and Bullet games. However, after looking at early data that included Bullet, I realized that the extremely short time control forces players to rely heavily on memorized lines or split-second intuition instead of careful calculation, likely inflating the share of inaccurate moves. When I checked a follow-up dataset excluding Bullet, the number of random, thoughtless moves dropped noticeably.
+
+Originally, I planned to assign one of 27 "tags" to each move and position based on combinations of engine evaluation, move pick rate, and actual win rate. Instead of relying on tags built on arbitrary cutoffs, I decided it made more sense to evaluate and compare these three metrics directly using methods like regression analysis. This formed the basis of the evaluation structure currently used in the project.
+
+I also introduced a "group order" system to categorize the data by opening family. For example, branches splitting at ply 1 are assigned to Group 1 (such as the King's Pawn Opening, Queen's Pawn Opening, Réti Opening, and English Opening), subgroups splitting at ply 2 are assigned to Group 2 (such as the Open Game and Sicilian Defense), subgroups splitting at ply 3 are assigned to Group 3, and so on. Using the Lichess openings database, I grouped all subsequent sub-variations under their respective parent categories.
+
+I also added "sharpness" as an extra metric for comparison.

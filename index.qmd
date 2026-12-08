@@ -91,7 +91,8 @@ He knew this project had to be about chess while watching the 2026 World Champio
 * The full interactive opening study (bilingual, with every opening group, signals and a board viewer) is
   [here](assets/interactive/opening_study.html).
 * Code: [GitHub repository](https://github.com/dlrjffhxkqrkdy/DSAN5000_Final_Project).
-* Data download: **[add the link to the data archive here]** (raw and processed data are not stored in the Git repository).
+* Data download: [`DSAN5000_data.zip` on Google Drive](https://drive.google.com/drive/folders/1u1lk8WEpJm3fImOQAPUgsbnvxgaSn8fr?usp=sharing) (118 MB; raw and processed data and the interactive study,
+  which are not stored in the Git repository).
 
 ---
 

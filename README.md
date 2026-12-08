@@ -3,7 +3,7 @@
 DSAN 5000 final project. It compares Stockfish 19's evaluation of chess opening moves with the results of the games in which they
 were played, in two Lichess databases: Masters (over-the-board, 2200+) and Lichess 2000+ (online blitz, rapid and classical).
 
-Website: **<add the GU Domains URL>**
+Website: **https://seanhwang.georgetown.domains/dsan5000-project/**
 
 ## Repository layout
 
@@ -29,7 +29,9 @@ git clone https://github.com/dlrjffhxkqrkdy/DSAN5000_Final_Project.git
 cd DSAN5000_Final_Project
 pip install -r requirements.txt
 
-# 1. Download the data archive from <add the data link here> and unpack it in the repository root.
+# 1. Download DSAN5000_data.zip (118 MB) from
+#    https://drive.google.com/drive/folders/1u1lk8WEpJm3fImOQAPUgsbnvxgaSn8fr?usp=sharing
+#    and unzip it in the repository root (unzip DSAN5000_data.zip).
 #    It creates data/raw-data/, data/processed-data/pipeline/ and assets/interactive/opening_study.html.
 
 # 2. Re-run the notebooks in order (Data Cleaning writes data/processed-data/*.parquet, which the later notebooks read)
@@ -69,8 +71,7 @@ cd .. && python3 code/export_data.py
 
 ## Deployment
 
-`./build.sh` renders the site and, if you answer yes, commits and pushes to GitHub. Its GU Domains step (an `rsync` of `_site/` to the
-server) is commented out at the end of the script: edit the user name and path there, or upload `_site/` to GU Domains another way.
+`./build.sh` renders the site and, if you answer yes, commits and pushes to GitHub. If you answer yes again, it then syncs `_site/` to GU Domains with `rsync` (SSH key access to the cPanel account is required).
 
 ## Dependencies
 
