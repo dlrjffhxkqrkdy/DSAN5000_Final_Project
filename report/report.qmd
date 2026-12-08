@@ -33,8 +33,8 @@ adjustment the estimates fell to 5.9 points for Masters and 1.2 for Lichess.
 
 The two databases do not cover the same positions, so I repeated the comparison on the 11,059 positions with at least two candidate
 moves in both. There the rating-adjusted estimate was 4.0 points per pawn for Masters (standard error 1.0) and 0.14 for Lichess
-(standard error 0.5). The Lichess estimate cannot be distinguished from zero in this sample. Standard errors here, in the technical
-pages and in the interactive study all come from the same model, with games grouped by opening family.
+(standard error 0.5). The Lichess estimate cannot be distinguished from zero in this sample. Standard errors are clustered by opening family,
+and the technical pages and the interactive study report the same estimates.
 
 **What it means.** In the matched Lichess positions, higher engine evaluations had little association with score after adjustment
 for the average rating of the players who chose each move. One possible explanation, which these data cannot test, is that what happens
@@ -47,8 +47,8 @@ same position.](figures/engine_following.png){fig-alt="Bar chart of model-estima
 
 I fitted a choice model that relates how often each move is played to its evaluation. For two moves 0.3 pawn apart, weighting positions
 by their number of games, the model estimated an 87% chance of choosing the higher-evaluated move among masters and 78% on Lichess. With
-every position counted once, the estimates were 71% and 60%. These are model estimates, not raw frequencies; 50% would mean that the
-evaluation has no effect on the choice.
+every position counted once, the estimates were 71% and 60%. These are model estimates, not raw frequencies. At 50%, the model would assign
+equal selection probabilities to the two moves.
 
 The moves chosen also differ in a way a classifier can detect. Each record in the data is one move in one position in one database,
 summed over all its games. Using move frequency, engine evaluations and position features, including depth and side to move, but not
@@ -91,8 +91,8 @@ evaluation effect, the sharpest families were:
 | Lichess 2000+ | Petrov's Defense, Italian Variation (1.e4 e5 2.Nf3 Nf6 3.Bc4) | 41 cp | +0.3 pts |
 | Lichess 2000+ | King's Gambit Declined, Queen's Knight Defense | 30 cp | +1.5 pts |
 
-Only about 6% of Lichess 2000+ games are draws, so decisiveness varies little there and the Lichess ranking rests mainly on evaluation
-loss.
+About 6% of games in the Lichess sample ended in a draw. The top-ranked Lichess families differed by only 0.3 to 1.5 percentage points
+in excess decisiveness. The index gives this measure and evaluation loss equal weight after standardising each within the database.
 
 ## Do opening families fall into types? (RQ4)
 
@@ -116,8 +116,8 @@ training and the test data, so these results describe new positions, not new ope
 * A move's expected score was predicted with a mean absolute error of **3.3 percentage points**. The most useful features were its
   evaluation, the database and the players' rating.
 * Whether a move was the main move, an alternative or a sideline in its position was predicted with a macro F1 of **0.62**, against
-  0.21 for always guessing the most common class. Macro F1 averages, over the three classes, a score that combines how many of a class's
-  moves were found and how many of the predictions were right (1 = perfect).
+  0.21 for always guessing the most common class. Macro F1 gives each of the three classes equal weight.
+  Alternatives were the hardest to identify: the model recovered 46% of them.
 * After the number of candidate moves, the most useful features were how far a move's evaluation was below the best candidate's and how
   it compared with the average of the candidates.
 

@@ -106,7 +106,7 @@ def draw(lang):
     sz = (both["games_m"] / both["games_m"].max()) ** .5 * 300 + 16
     a.scatter(both["slope_rc_m"], both["slope_rc_l"], s=sz, color=CM, alpha=.6, edgecolor="#161922", lw=1, zorder=2)
     a.set_xlim(lim); a.set_ylim(lim)
-    a.set_xlabel(tr(lang, f"{lm}: expected-score pts per pawn (strength-controlled)", f"{lm}: 1폰당 기대득점 %p (동실력시)"))
+    a.set_xlabel(tr(lang, f"{lm}: expected-score pts per pawn (adjusted for average rating)", f"{lm}: 1폰당 기대득점 %p (평균 레이팅 보정)"))
     a.set_ylabel(tr(lang, f"{ll}: expected-score pts per pawn", f"{ll}: 1폰당 기대득점 %p"))
     a.set_title(tr(lang, f"Each dot is an opening group ({len(both)}); size = Masters games",
                    f"점 하나가 오프닝 그룹 하나 ({len(both)}개), 크기 = 마스터 판수"), loc="left", color=INK, fontsize=11)
@@ -120,7 +120,7 @@ def draw(lang):
     a.set_xlabel(tr(lang, "group order (ply where the named line starts)", "그룹 차수 (이름 붙은 라인이 시작되는 반수)"))
     a.set_ylabel(tr(lang, "median expected-score pts per pawn", "1폰당 기대득점 중앙값 (%p)"))
     a.grid(axis="y", color=GRID, lw=.8); a.set_ylim(0, None); a.legend(frameon=False, loc="upper left")
-    a.set_title(tr(lang, "Strength-controlled eval effect by group order", "그룹 차수별 평가 효과 (동실력시)"), loc="left", color=INK, fontsize=11)
+    a.set_title(tr(lang, "Rating-adjusted eval effect by group order", "그룹 차수별 평가 효과 (평균 레이팅 보정)"), loc="left", color=INK, fontsize=11)
     fig.tight_layout()
     return fig
 
@@ -213,10 +213,10 @@ c_ = lambda v: f"{v * 100:.1f}"
 sharp_items = [
     ("Two things make an opening sharp.",
      "How much eval the side to move gives away on average (<i>average loss</i>, in centipawns, from Stockfish evals of the moves actually played), "
-     "and how often the games end decisively compared with games of the same strength, eval and depth (<i>decisiveness</i>, in pts). "
+     "and how often the games end decisively compared with games of the same rating, eval and depth (<i>decisiveness</i>, in pts). "
      "The <i>sharpness</i> index averages the two (as z-scores within each database) and ranks groups from 0 (calmest) to 100 (sharpest).",
      "오프닝을 날카롭게 만드는 두 가지.",
-     "두는 쪽이 평균적으로 평가를 얼마나 잃는지(<i>평균 손실</i>, 실제로 둔 수의 Stockfish 평가로 계산, 센티폰), 그리고 같은 실력·평가·수 깊이의 대국과 비교해 "
+     "두는 쪽이 평균적으로 평가를 얼마나 잃는지(<i>평균 손실</i>, 실제로 둔 수의 Stockfish 평가로 계산, 센티폰), 그리고 같은 레이팅·평가·수 깊이의 대국과 비교해 "
      "결판이 얼마나 자주 나는지(<i>결판 경향</i>, %p)예요. <i>날카로움</i> 지수는 두 값을 DB 안에서 표준화해 평균한 뒤, 그룹 순위를 0(가장 차분)부터 100(가장 날카로움)으로 나타내요."),
     ("Mistakes predict decisive games; a strong eval effect predicts draws.",
      f"Across {LM} groups, one standard deviation more average loss goes with {JM[0]['loss']:+.1f} ± {JM[1]['loss']:.1f} pts more decisive games, "
@@ -251,14 +251,14 @@ if EJ:
         "Engine sharpness: a single good move hurts 2000+ far more.",
         f"Stockfish 19 (depth 18, top four moves) finds only one move within 0.3 pawn of the best in {EJ['only_move_share']:.0%} of the {EJ['positions']:,} shared positions. "
         f"As the gap between the best and second-best move grows, both levels lose more, but the 2000+ / masters ratio of median loss rises from "
-        f"{r0['loss_l'] / r0['loss_m']:.1f}× (gap &lt; 0.1) to {r4['loss_l'] / r4['loss_m']:.1f}× (gap ≥ 1; {int(r4['n'])} positions), and the share of games with a move losing ≥ 0.5 pawn "
+        f"{r0['loss_l'] / r0['loss_m']:.1f}× (gap ≤ 0.1) to {r4['loss_l'] / r4['loss_m']:.1f}× (gap &gt; 1; {int(r4['n'])} positions), and the share of games with a move losing ≥ 0.5 pawn "
         f"from {r0['err_m']:.0%} / {r0['err_l']:.0%} to {r4['err_m']:.0%} / {r4['err_l']:.0%}. Games-weighted, one standard deviation more gap means "
         f"{gq('loss_on_gap_m')['per_sd'] * 100:+.1f} ± {gq('loss_on_gap_m')['se'] * 100:.1f} cp more loss for masters and {gq('loss_on_gap_l')['per_sd'] * 100:+.1f} ± {gq('loss_on_gap_l')['se'] * 100:.1f} cp at 2000+. "
         f"The gap does not predict decisiveness ({gq('dx_on_gap_m')['per_sd']:+.2f} ± {gq('dx_on_gap_m')['se']:.2f} pts for masters), so it is shown next to the index, not inside it.",
         "엔진 기준 날카로움: 좋은 수가 하나뿐이면 2000+가 훨씬 더 흔들려요.",
         f"공통 포지션 {EJ['positions']:,}개 중 {EJ['only_move_share']:.0%}에서는 Stockfish 19(깊이 18, 상위 4수)가 보기에 최선에서 0.3폰 이내인 수가 하나뿐이에요. "
-        f"최선 수와 차선 수의 격차가 클수록 두 레벨 모두 더 많이 잃지만, 손실 중앙값의 2000+ / 마스터 배율이 {r0['loss_l'] / r0['loss_m']:.1f}배(격차 0.1 미만)에서 "
-        f"{r4['loss_l'] / r4['loss_m']:.1f}배(격차 1 이상, 포지션 {int(r4['n'])}개)로 커지고, 0.5폰 이상 잃는 수가 나온 대국 비율은 {r0['err_m']:.0%} / {r0['err_l']:.0%}에서 "
+        f"최선 수와 차선 수의 격차가 클수록 두 레벨 모두 더 많이 잃지만, 손실 중앙값의 2000+ / 마스터 배율이 {r0['loss_l'] / r0['loss_m']:.1f}배(격차 0.1 이하)에서 "
+        f"{r4['loss_l'] / r4['loss_m']:.1f}배(격차 1 초과, 포지션 {int(r4['n'])}개)로 커지고, 0.5폰 이상 잃는 수가 나온 대국 비율은 {r0['err_m']:.0%} / {r0['err_l']:.0%}에서 "
         f"{r4['err_m']:.0%} / {r4['err_l']:.0%}로 늘어요. 판수로 가중하면 격차가 1표준편차 클 때 손실이 마스터 {gq('loss_on_gap_m')['per_sd'] * 100:+.1f} ± {gq('loss_on_gap_m')['se'] * 100:.1f}cp, "
         f"2000+ {gq('loss_on_gap_l')['per_sd'] * 100:+.1f} ± {gq('loss_on_gap_l')['se'] * 100:.1f}cp예요. 격차는 결판 경향을 예측하지 못해서"
         f"(마스터 {gq('dx_on_gap_m')['per_sd']:+.2f} ± {gq('dx_on_gap_m')['se']:.2f}%p), 지수에 넣지 않고 옆 열에 따로 보여 줘요."))
@@ -505,15 +505,15 @@ pk_m, pk_l = med["slope_rc_m"].idxmax(), med["slope_rc_l"].idxmax()
 md_m, md_l = both["slope_rc_m"].median(), both["slope_rc_l"].median()
 items = [
     ("The gap holds in every family.",
-     f"In {gt:.0%} of the {n} groups with enough data in both databases, a pawn of eval is worth more (strength-controlled) among "
+     f"In {gt:.0%} of the {n} groups with enough data in both databases, a pawn of eval is worth more (after adjustment for average rating) among "
      f"masters than at {html.escape(LL)}. Medians across groups: {md_m:.1f} vs {md_l:.1f} expected-score pts.",
      "모든 계열에서 차이가 나타나요.",
-     f"두 DB 모두 데이터가 충분한 그룹 {n}개 중 {gt:.0%}에서, 동실력시 평가 1폰의 가치가 {html.escape(LLK)}보다 마스터에서 더 커요. "
+     f"두 DB 모두 데이터가 충분한 그룹 {n}개 중 {gt:.0%}에서, 평균 레이팅을 보정한 평가 1폰의 가치가 {html.escape(LLK)}보다 마스터에서 더 커요. "
      f"그룹별 중앙값은 {md_m:.1f}%p 대 {md_l:.1f}%p예요."),
     ("At 2000+ the effect is small but usually real.",
-     f"In {sig_l} of {n} groups the strength-controlled effect is more than two standard errors above zero, mostly 1–3 pts.",
+     f"In {sig_l} of {n} groups the rating-adjusted effect is more than two standard errors above zero, mostly 1–3 pts.",
      "2000+에서도 효과는 작지만 대체로 있어요.",
-     f"그룹 {n}개 중 {sig_l}개에서 동실력시 효과가 표준오차의 2배 이상 0보다 커요. 크기는 대부분 1–3%p예요."),
+     f"그룹 {n}개 중 {sig_l}개에서 평균 레이팅 보정 효과가 표준오차의 2배 이상 0보다 커요. 크기는 대부분 1–3%p예요."),
     ("Eval matters more a few moves into the opening.",
      f"The median effect rises from groups starting at ply 1–2 into the middle of the opening (masters peak at ply {pk_m}, "
      f"2000+ at ply {pk_l}) and eases for the deepest named lines.",
@@ -734,8 +734,8 @@ HINTS = {   # header -> (EN, KO) hover explanation
     "Avg rating": ("Average rating of the players in those games.", "그 대국들의 평균 레이팅이에요."),
     "Pts per pawn": ("Inside the group's positions, how many expected-score points a move gains per pawn of eval over the alternatives (± standard error).",
                      "그룹 안 포지션에서, 다른 후보 수보다 평가가 1폰 좋은 수가 기대득점을 몇 %p 더 얻는지예요 (± 표준오차)."),
-    "Pts per pawn,<br>strength-controlled": ("The same, comparing players of equal rating, so stronger players choosing better moves does not count.",
-                                             "같은 값을 레이팅이 같은 선수끼리 비교한 거예요. 강한 선수가 좋은 수를 고르는 효과는 빠져요."),
+    "Pts per pawn,<br>rating-adjusted": ("The same, after adjustment for the average rating of the players who chose each move.",
+                                             "같은 값을, 각 수를 선택한 선수들의 평균 레이팅을 보정해서 구한 거예요."),
     "Engine-following<br>(0.3-pawn gap)": (DEF_EN, DEF_KO),
     "Sharpness<br>(0–100)": ("Rank of the group (0 calmest, 100 sharpest) by average eval loss and decisive games vs expected.",
                              "평균 평가 손실과 예측 대비 결판률로 매긴 그룹 순위예요 (0 가장 차분, 100 가장 날카로움)."),
@@ -780,7 +780,7 @@ f"평가 효과를 추정할 수 있거나 어느 한 DB에서 포지션이 {SH_
 "차수는 그룹으로 들어가는 수의 반수예요. 흰색 배지는 백이 둔 수, 검은색 배지는 흑이 둔 수이고, 신호도 그 쪽 기준이에요. 왼쪽에서 DB를, 오른쪽에서 보기를 고르세요 (기본 분석: 분석에 쓴 기초 데이터, 상세 분석: 회귀분석 결과). 그룹 이름을 누르면 그 포지션의 보드와 엔진 평가가 떠요. ▸를 누르면 하위 그룹이 열리고, 입력창은 이름이나 수순으로 거르며, 신호 버튼을 누르면 선택한 DB에서 그 신호(여러 개면 그중 하나라도)가 붙은 그룹만 모아 보여줘요.")}</div>
 <div class="card scroll" style="padding:0" id="gw" data-ds="m" data-vw="basic"><table><thead><tr><th></th>{th("Order", "차수")}{th("Group", "그룹")}{th("Share of games", "대국 비중")}
 {thb("Games", "판수")}{thb("Pick rate", "선택률")}{thb("Eval<br>(White's view)", "엔진 평가<br>(백 기준)")}{thb("White win · draw · Black win", "백 승 · 무 · 흑 승")}{thb("Avg rating", "평균 레이팅")}
-{thd("Pts per pawn", "1폰당 %p")}{thd("Pts per pawn,<br>strength-controlled", "1폰당 %p<br>(동실력시)")}{thd("Engine-following<br>(0.3-pawn gap)", "엔진 추종도<br>(0.3폰 차)")}{thd("Sharpness<br>(0–100)", "날카로움<br>(0–100)")}{thd("Avg loss<br>(cp per move)", "평균 손실<br>(수당 cp)")}{thd("Decisive vs<br>expected (pts)", "예측 대비<br>결판 (%p)")}{thd("Only-move<br>positions", "외길<br>포지션")}{thd("Moves", "수")}{th("Signals", "신호")}</tr></thead>{table}</table></div>
+{thd("Pts per pawn", "1폰당 %p")}{thd("Pts per pawn,<br>rating-adjusted", "1폰당 %p<br>(평균 레이팅 보정)")}{thd("Engine-following<br>(0.3-pawn gap)", "엔진 추종도<br>(0.3폰 차)")}{thd("Sharpness<br>(0–100)", "날카로움<br>(0–100)")}{thd("Avg loss<br>(cp per move)", "평균 손실<br>(수당 cp)")}{thd("Decisive vs<br>expected (pts)", "예측 대비<br>결판 (%p)")}{thd("Only-move<br>positions", "외길<br>포지션")}{thd("Moves", "수")}{th("Signals", "신호")}</tr></thead>{table}</table></div>
 
 <h2>{T("Findings", "결과")}</h2><div class="card">{units_block()}{findings}</div>
 <div class="card">{fig_html}</div>

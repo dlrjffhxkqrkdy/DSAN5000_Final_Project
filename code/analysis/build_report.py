@@ -202,7 +202,7 @@ kpis = [
     (f"{raw:.1f}", T(f"expected-score pts per pawn (≈ {elo(raw):.0f} Elo)", f"1폰당 기대득점 %p (약 {elo(raw):.0f} Elo)"),
      T("A move 1 pawn better than the alternatives has this much higher expected score (games-weighted, within position).",
        "다른 후보 수보다 평가가 1폰 좋은 수의 기대득점이 이만큼 높아요 (판수 가중, 같은 포지션 안에서 비교).")),
-    (f"{rc:.1f}", T("after controlling for strength", "동실력시"),
+    (f"{rc:.1f}", T("after adjustment for average rating", "평균 레이팅 보정"),
      T(f"Players 100 Elo stronger score {elo_:.1f} pts more; about {who:.0%} of the eval effect is who plays the move.",
        f"레이팅이 100 높은 선수들은 기대득점이 {elo_:.1f}%p 높아요. 평가 효과의 약 {who:.0%}는 누가 그 수를 두느냐에서 나와요.")),
     (f"{ph['ply 0-9']['slope'] * 100:.1f} → {ph[last]['slope'] * 100:.1f}",

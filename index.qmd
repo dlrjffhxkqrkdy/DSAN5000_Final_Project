@@ -26,10 +26,8 @@ in the data.
 :::
 ::::
 
-After 1.d4 d5 2.c4 dxc4 3.e4 e5, Stockfish prefers 4.Nf3. Masters played it in 98.5% of the 2,679 games that reached this position. On
-Lichess, players rated 2000 or higher chose it in 53.6% of 233,484 games, and 39.8% played 4.d5, which Stockfish rates about 1.2 pawns
-lower. That difference raises two questions. How closely do players at each level follow the engine, and how much better do its
-preferred moves score in practice?
+Masters almost always played 4.Nf3 here. On Lichess, 4.d5 remained common despite an evaluation about 1.2 pawns lower. Across the
+opening, how closely do players at each level follow Stockfish, and how do their choices score?
 
 Engines have outplayed the best humans since IBM's Deep Blue beat Garry Kasparov in 1997 [@campbell2002deep]. Since DeepMind's
 AlphaZero learned the game through self-play [@silver2018general], the top engines have used neural networks in some form.
@@ -92,9 +90,9 @@ its real alternatives, comparisons of the same positions across the two levels, 
    and in which positions is the gap in average evaluation loss between the two groups largest?
 4. **Types of openings.** Using only measured features, do opening families fall into types, and do those types follow the first move
    (1.e4 vs 1.d4)?
-5. **Prediction.** From a move's engine evaluation, its players and the position, how well can one predict (a) its expected score,
-   (b) whether a record from a matched position comes from the Masters or the Lichess database, and (c) whether a move is the main move,
-   an alternative or a sideline?
+5. **Prediction.** From a move's engine evaluation, its players and the position, how accurately can models predict the move's
+   expected score, identify which database a record from a matched position comes from, and classify the move as the main move, an
+   alternative or a sideline?
 
 ## About me
 

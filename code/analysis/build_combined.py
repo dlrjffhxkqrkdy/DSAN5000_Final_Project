@@ -63,7 +63,7 @@ measures = dl([
 ])
 models = dl([
     ("A. Eval → results", "Within each position, score deviation regressed on eval deviation (position fixed effects, games-weighted, "
-     "standard errors clustered by opening family), optionally controlling for the players' rating.",
+     "standard errors clustered by opening family), optionally adjusting for the average rating of the players who chose each move.",
      "A. 평가 → 결과", "포지션마다 득점 편차를 평가 편차에 회귀했어요 (포지션 고정효과, 판수 가중, 오프닝 계열 단위로 묶은 표준오차). "
      "필요하면 선수 레이팅도 통제해요."),
     ("B. Eval → choice", "Conditional logit of which move is chosen within a position.",
@@ -77,7 +77,7 @@ go = lambda tab, en, ko: f'<a href="#{tab}" data-go="{tab}">{T(en, ko)}</a>'
 headline = "<ul>" + "".join(f"<li>{x}</li>" for x in [
     T(f"One pawn of opening eval is worth {am:.1f} expected-score pts (≈ {elo(am):.0f} Elo) among masters and {ao:.1f} pts (≈ {elo(ao):.0f} Elo) at Lichess 2000+.",
       f"오프닝 평가 1폰은 마스터에서 기대득점 {am:.1f}%p(약 {elo(am):.0f} Elo), 리체스 2000+에서 {ao:.1f}%p(약 {elo(ao):.0f} Elo)의 가치가 있어요."),
-    T(f"On identical positions and controlling for who plays the move: {m['A1_rating_ctrl']['evc'][0]} ±{m['A1_rating_ctrl']['evc'][1]} vs "
+    T(f"On identical positions, adjusted for the average rating of the players who chose each move: {m['A1_rating_ctrl']['evc'][0]} ±{m['A1_rating_ctrl']['evc'][1]} vs "
       f"{o['A1_rating_ctrl']['evc'][0]} ±{o['A1_rating_ctrl']['evc'][1]} pts (± is the standard error; ≈ {elo(m['A1_rating_ctrl']['evc'][0]):.0f} vs {elo(o['A1_rating_ctrl']['evc'][0]):.0f} Elo). In the matched Lichess 2000+ positions, higher engine evaluations had little association with score after adjusting for the average rating of the players who chose each move.",
       f"같은 포지션끼리 비교하고 각 수를 선택한 선수들의 평균 레이팅을 보정하면 {m['A1_rating_ctrl']['evc'][0]} ±{m['A1_rating_ctrl']['evc'][1]}%p 대 "
       f"{o['A1_rating_ctrl']['evc'][0]} ±{o['A1_rating_ctrl']['evc'][1]}%p예요(±는 표준오차, 약 {elo(m['A1_rating_ctrl']['evc'][0]):.0f} 대 {elo(o['A1_rating_ctrl']['evc'][0]):.0f} Elo). 같은 포지션의 리체스 2000+에서는 평균 레이팅을 보정하고 나면 엔진 평가와 득점의 관련이 거의 보이지 않아요."),

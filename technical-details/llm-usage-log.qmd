@@ -50,7 +50,8 @@ I dropped my first scheme of 27 "tags" per move, built from combinations of engi
 changes to the cutoffs could change a move's label. I then estimated the relationships between evaluation, score and popularity
 directly with regressions.
 
-I introduced a "group order" system to categorize the data by opening family. For example, branches splitting at ply 1 are assigned to Group 1 (such as the King's Pawn Opening, Queen's Pawn Opening, Réti Opening, and English Opening), subgroups splitting at ply 2 are assigned to Group 2 (such as the Open Game and Sicilian Defense), subgroups splitting at ply 3 are assigned to Group 3, and so on. Using the Lichess openings database, I grouped all subsequent sub-variations under their respective parent categories.
+I grouped opening lines by the ply at which they branch. For example, 1.e4 starts a first-ply group, and 1...c5 starts the Sicilian
+branch within it. I used the Lichess openings database to place every later sub-variation under its parent group.
 
 I added "sharpness" as a further measure: how much evaluation players lose in an opening family, and how often its games end
 decisively compared with similar games.

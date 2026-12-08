@@ -65,7 +65,7 @@ for s in ("m", "l"):
     S[f"loss_on_near_{s}"] = reg(f"loss_{s}", "near", f"games_{s}")
     S[f"dx_on_gap_{s}"] = reg(f"decisive_x_{s}", "gap", f"games_{s}")
 # within each gap bin, how much more 2000+ loses than masters
-J["gb"] = pd.cut(J["gap"], [-0.01, 0.1, 0.3, 0.6, 1.0, 3.01], labels=["<0.1", "0.1–0.3", "0.3–0.6", "0.6–1", "≥1"])
+J["gb"] = pd.cut(J["gap"], [-0.01, 0.1, 0.3, 0.6, 1.0, 3.01], labels=["≤0.1", "0.1–0.3", "0.3–0.6", "0.6–1", ">1"])
 S["by_gap"] = (J.groupby("gb", observed=True).agg(n=("gap", "size"), loss_m=("loss_m", "median"), loss_l=("loss_l", "median"),
                                                  err_m=("err_m", "mean"), err_l=("err_l", "mean"))
                .round(4).reset_index().astype({"gb": str}).to_dict("records"))

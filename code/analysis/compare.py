@@ -50,7 +50,7 @@ rows = [
     (T("Widest ply (positions)", "가장 넓은 반수 (포지션 수)"), lambda n: T(f"ply {shape[n].idxmax()}", f"{shape[n].idxmax()}반수") + f" ({shape[n].max():,})"),
     (T("Deepest ply reached", "가장 깊은 반수"), lambda n: f"{shape[n].index.max()}"),
     (T("Expected-score pts per pawn (within position)", "1폰당 기대득점 %p (같은 포지션 안 비교)"), lambda n: f"{A[n]['A1_games_weighted']['params']['evc_w'] * 100:.1f}"),
-    (T("… controlling for player strength", "… 동실력시"), lambda n: f"{A[n]['A1_with_rating']['params']['evc_w'] * 100:.1f}"),
+    (T("… adjusted for average rating", "… 평균 레이팅 보정"), lambda n: f"{A[n]['A1_with_rating']['params']['evc_w'] * 100:.1f}"),
     (T("Expected-score pts per +100 Elo of choosers", "선택한 선수 레이팅 +100당 기대득점 %p"), lambda n: f"{A[n]['A1_with_rating']['params']['r100_w'] * 100:.1f}"),
     (T("Expected score at eval +1.0", "평가 +1.0일 때 기대득점"), lambda n: f"{A[n]['A4_curve']['1.0']:.0%}"),
     (T("Engine-following, 0.3-pawn gap (busy positions)", "엔진 추종도, 0.3폰 차 (많이 둔 포지션)"), lambda n: follow_txt(B[n]['B2m_eval_rating_games_route_merged']['odds_per_0.1_pawn'])),
@@ -64,7 +64,7 @@ if _mf.exists():
     rows += [
         (T(f"Same {MT['shared_positions']:,} positions: expected-score pts per pawn", f"공통 포지션 {MT['shared_positions']:,}개: 1폰당 기대득점 %p"), lambda n: "{0} ±{1}".format(*MT[f"{n}_shared"]["A1_games"]["evc"])),
         (T("… per move (unweighted)", "… 수마다 같은 가중"), lambda n: "{0} ±{1}".format(*MT[f"{n}_shared"]["A1_per_move"]["evc"])),
-        (T("… controlling for player strength", "… 동실력시"), lambda n: "{0} ±{1}".format(*MT[f"{n}_shared"]["A1_rating_ctrl"]["evc"])),
+        (T("… adjusted for average rating", "… 평균 레이팅 보정"), lambda n: "{0} ±{1}".format(*MT[f"{n}_shared"]["A1_rating_ctrl"]["evc"])),
         (T("… engine-following (busy / each position)", "… 엔진 추종도 (많이 둔 포지션 / 포지션 하나씩)"), lambda n: f"{follow_txt(MT[f'{n}_shared']['choice_odds_busy'])} / {follow_txt(MT[f'{n}_shared']['choice_odds_per_position'])}"),
     ]
 for n in NAMES:
